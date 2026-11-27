@@ -48,7 +48,7 @@ export interface DeparturesToolOptions {
 export function departuresTool({ stops, now }: DeparturesToolOptions): AssistantTool {
   return defineTool({
     name: 'get_departures',
-    description: `The services due at one stop in the next hour, soonest first, at most ${MAX_DEPARTURES}. Each has the time it is due, the minutes until then, the timetable's time, and how late it is running. A status of unknown means the service has not reported yet, so its due time is the timetable's time. Give the stop as words from its name or as the number on its pole. When several stops match, the result lists them and no departures: ask the rider which one, or call again with the stop number.`,
+    description: `The services due at one stop in the next three hours, soonest first, at most ${MAX_DEPARTURES}. Each has the time it is due, the minutes until then, the timetable's time, and how late it is running. due is the expected time and scheduled is the timetable's time. A status of unknown means the service has not reported yet, so its due time is the timetable's time. Give the stop as words from its name or as the number on its pole. When several stops match, the result lists them and no departures: ask the rider which one, or call again with the stop number.`,
     input: z.strictObject({
       stop: z
         .string()

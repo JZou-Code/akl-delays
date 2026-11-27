@@ -1,5 +1,6 @@
 import type { DelaysPage } from '@akl-delays/shared';
 import type { ReactElement } from 'react';
+import { Link } from 'react-router';
 import { LoadNotice } from '../../components/index.ts';
 import type { Polling } from '../../hooks/index.ts';
 import { FilterForm } from './FilterForm.tsx';
@@ -7,6 +8,7 @@ import { hasFilters, type Filters } from './filters.ts';
 import { ServiceTable } from './ServiceTable.tsx';
 import type { Sort } from './sort.ts';
 import type { SetFilter } from './useFilters.ts';
+import { STOPS_PATH } from '../stops/index.ts';
 import { PAGE_ROWS } from './useRows.ts';
 import type { SortBy } from './useSort.ts';
 
@@ -33,6 +35,15 @@ export function BoardSection(props: BoardSectionProps): ReactElement {
     <section className="board">
       <h2>Services</h2>
       <FilterForm filters={filters} onChange={onFilterChange} />
+      {filters.stop !== undefined && (
+        <p className="filter-hint">
+          This list shows the stop each service last reported at. To see what is due at a stop,{' '}
+          <Link to={`${STOPS_PATH}?${new URLSearchParams({ q: filters.stop }).toString()}`}>
+            find it on the Stops page
+          </Link>
+          .
+        </p>
+      )}
       {services === undefined && <LoadNotice loading={delays.loading} error={delays.error} />}
       {services?.length === 0 && <p className="notice">{emptyText(filters)}</p>}
       {services !== undefined && services.length > 0 && (

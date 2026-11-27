@@ -58,7 +58,7 @@ Each folder under `apps/api/src` has an `index.ts`. Imports between modules go t
 | `get_summary` | counts per mode and status, whether the data is stale |
 | `list_delays` | services filtered and sorted like `GET /api/delays`, at most 20, with a count of every match by status |
 | `get_route` | the services on one route, found by the name a rider uses, at most 20, with a count by status |
-| `get_departures` | the services due at one stop in the next hour, at most 8. Only when a timetable is loaded |
+| `get_departures` | the services due at one stop in the next three hours, at most 8. Only when a timetable is loaded |
 
 The tools only read. A tool result holds route, mode, status, delay in whole minutes and stop name for each service, so the model never sees a trip id, a vehicle id or a route id.
 
@@ -116,7 +116,7 @@ For one stop, `departures` goes through the trips that call there:
 3. For a trip in the snapshot that has not reached the stop, the scheduled time is the scheduled time at the stop it reported at, plus the timetable's gap between the two stops. The expected time is that plus the trip's current delay. GTFS Realtime says a delay carries on to later stops until a new one is given.
 4. A trip that is not in the snapshot is listed at its timetable time when its service runs today, from the two calendar files. It is marked as not live. A cancelled trip is listed the same way with its status.
 
-The list holds what is due in the next 60 minutes, soonest first. A live trip whose expected time has passed stays on the list until it reports at the stop.
+The list holds what is due in the next three hours, soonest first, at most 20. A trip in the snapshot whose stop the feed does not give is listed at its calendar time plus its delay. A live trip whose expected time has passed stays on the list until it reports at the stop.
 
 With the recorded sample, step 4 is off. The recording's clock is moved to now, so the timetable's own times do not fit it. Only the recorded trips are listed.
 
@@ -134,7 +134,9 @@ src/theme       the theme select and the saved choice
 
 Components get data through hooks. They do not call `fetch` directly. The hooks take `fetch` from a React context, so tests pass in a fake one.
 
-The page has four views: the board at `/`, one route at `/routes/:routeId`, the stop search at `/stops` and one stop at `/stops/:stopId`. Each stop name on the board links to its stop view. The stop view lists what is due there, takes a route filter as `?route=`, and asks again every 30 seconds. Each route name on the board links to its route view. When the API answers 404 for a route, the route view says nothing is running on it and links back to the board.
+The page has four views: the board at `/`, one route at `/routes/:routeId`, the stop search at `/stops` and one stop at `/stops/:stopId`. Each stop name on the board links to its stop view. The stop view lists what is due there with the scheduled time, the expected time and how late each service runs, takes a route filter as `?route=`, and asks again every 30 seconds. Each route name on the board links to its route view. When the API answers 404 for a route, the route view says nothing is running on it and links back to the board.
+
+When the board is filtered by stop it says that the list shows the stop each service last reported at, and links to the stop search with the same text.
 
 The board keeps its filters in the page URL, as `?mode=`, `?status=` and `?q=` with the same values as the API query. The search box writes `?q=` once typing has stopped for 300 milliseconds. Each column heading of the board is a button that sorts by that column, and a second press turns the order around. The sort is in the URL as `?sort=` and `?order=`, left out when it is worst delay first. The board asks for 50 services, says how many match, and has a button that asks for 50 more. A new filter or sort goes back to 50. While a changed query loads, the board keeps showing the services it had.
 

@@ -52,7 +52,7 @@ function rowOf(departure: Departure): HTMLElement {
 }
 
 describe('DepartureTable', () => {
-  it('shows a live service with its expected time, the wait and how late it runs', () => {
+  it('shows a live service with its scheduled time, expected time, the wait and how late it runs', () => {
     const row = rowOf(live);
 
     expect(within(row).getByRole('link', { name: 'NX1' })).toHaveAttribute(
@@ -61,8 +61,9 @@ describe('DepartureTable', () => {
     );
     expect(row).toHaveTextContent('Hibiscus Coast Station');
     expect(row).not.toHaveTextContent('Britomart');
+    expect(row).toHaveTextContent(formatTime(live.scheduledAt));
     expect(row).toHaveTextContent(formatTime(live.expectedAt ?? ''));
-    expect(row).toHaveTextContent('7 min');
+    expect(row).toHaveTextContent('in 7 min');
     expect(row).toHaveTextContent('Late');
     expect(row).toHaveTextContent('5 min late');
   });
@@ -71,8 +72,9 @@ describe('DepartureTable', () => {
     const row = rowOf(scheduled);
 
     expect(row).toHaveTextContent(formatTime(scheduled.scheduledAt));
-    expect(row).toHaveTextContent('20 min');
-    expect(row).toHaveTextContent('Scheduled, no live data');
+    expect(row).toHaveTextContent('in 20 min');
+    expect(row).toHaveTextContent('No live time');
+    expect(row).toHaveTextContent('Not reported yet');
     expect(row).not.toHaveTextContent('No data');
   });
 
@@ -81,6 +83,7 @@ describe('DepartureTable', () => {
 
     expect(row).toHaveTextContent(formatTime(cancelled.scheduledAt));
     expect(row).toHaveTextContent('Cancelled');
+    expect(row).toHaveTextContent('Not running');
     expect(row).not.toHaveTextContent('20 min');
   });
 
@@ -88,5 +91,13 @@ describe('DepartureTable', () => {
     const row = rowOf({ ...live, expectedAt: '2026-11-19T18:58:00.000Z' });
 
     expect(row).toHaveTextContent('due');
+  });
+
+  it('gives the scheduled time a second time for a narrow screen', () => {
+    const row = rowOf(live);
+
+    expect(within(row).getByText(`Scheduled ${formatTime(live.scheduledAt)}`)).toHaveClass(
+      'narrow-only',
+    );
   });
 });

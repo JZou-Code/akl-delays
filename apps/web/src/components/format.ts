@@ -39,7 +39,9 @@ export function formatTime(iso: string, locale?: string, timeZone?: string): str
 // How long until a time, in whole minutes. A time that has come is due.
 export function formatWait(iso: string, now: Date): string {
   const minutes = Math.round((Date.parse(iso) - now.getTime()) / 60_000);
-  return minutes <= 0 ? 'due' : `${minutes} min`;
+  if (minutes <= 0) return 'due';
+  if (minutes < 60) return `in ${minutes} min`;
+  return `in ${Math.floor(minutes / 60)} h ${minutes % 60} min`;
 }
 
 function plural(count: number, one: string, many: string): string {

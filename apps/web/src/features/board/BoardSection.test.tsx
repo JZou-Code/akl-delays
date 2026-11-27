@@ -110,4 +110,19 @@ describe('BoardSection', () => {
 
     expect(screen.getByRole('button', { name: 'Show 3 more' })).toBeInTheDocument();
   });
+
+  it('points to the Stops page when the list is filtered by stop', () => {
+    renderSection({ data: { total: 0, services: [] } }, { stop: 'Albany Station' });
+
+    expect(screen.getByRole('link', { name: 'find it on the Stops page' })).toHaveAttribute(
+      'href',
+      '/stops?q=Albany+Station',
+    );
+  });
+
+  it('has no pointer to the Stops page without a stop filter', () => {
+    renderSection({ data: { total: 1, services: [service] } }, { route: '70' });
+
+    expect(screen.queryByRole('link', { name: 'find it on the Stops page' })).toBeNull();
+  });
 });

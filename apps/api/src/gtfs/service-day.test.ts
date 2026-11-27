@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { aucklandDate, previousDate, serviceDayStart, weekday } from './service-day.ts';
+import { aucklandDate, nextDate, previousDate, serviceDayStart, weekday } from './service-day.ts';
 
 describe('aucklandDate', () => {
   it('gives the date in Auckland, not in UTC', () => {
@@ -15,6 +15,16 @@ describe('previousDate', () => {
     ['20270101', '20261231'],
   ])('goes from %s to %s', (date, before) => {
     expect(previousDate(date)).toBe(before);
+  });
+});
+
+describe('nextDate', () => {
+  it.each([
+    ['20261127', '20261128'],
+    ['20261130', '20261201'],
+    ['20261231', '20270101'],
+  ])('goes from %s to %s', (date, after) => {
+    expect(nextDate(date)).toBe(after);
   });
 });
 

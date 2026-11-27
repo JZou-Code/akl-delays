@@ -85,7 +85,7 @@ describe('StopPage', () => {
     renderPage('/stops/4227-x', answering(Response.json({ ...body, departures: [] })));
 
     expect(
-      await screen.findByText('No services are due at this stop in the next hour.'),
+      await screen.findByText('No services are due at this stop in the next three hours.'),
     ).toBeInTheDocument();
   });
 
@@ -94,7 +94,7 @@ describe('StopPage', () => {
 
     expect(
       await screen.findByText(
-        'No services on a route starting with ZZ are due at this stop in the next hour.',
+        'No services on a route starting with ZZ are due at this stop in the next three hours.',
       ),
     ).toBeInTheDocument();
   });

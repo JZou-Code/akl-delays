@@ -505,9 +505,14 @@ input[type='search'],
 
 .stop-code,
 .stop-note,
+.filter-hint,
 .departures .detail {
   color: var(--muted);
   font-size: 0.875rem;
+}
+
+.filter-hint {
+  margin: -0.5rem 0 1rem;
 }
 
 .stop-page h2 + .stop-code {
@@ -527,7 +532,11 @@ input[type='search'],
   display: block;
 }
 
-.departures .due {
+.departures .narrow-only {
+  display: none;
+}
+
+.departures .time {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -546,6 +555,32 @@ input[type='search'],
 }
 
 @media (max-width: 32rem) {
+  .departures .wide-only {
+    display: none;
+  }
+
+  .departures .narrow-only {
+    display: block;
+  }
+
+  .departures .time {
+    white-space: normal;
+  }
+
+  .departures th,
+  .departures td {
+    padding-inline: 0.25rem;
+    font-size: 0.875rem;
+  }
+
+  .departures .detail {
+    font-size: 0.75rem;
+  }
+
+  .departures .stop {
+    overflow-wrap: anywhere;
+  }
+
   .page-title {
     flex-basis: 100%;
   }

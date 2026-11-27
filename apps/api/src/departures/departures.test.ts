@@ -134,6 +134,19 @@ describe('departuresAt with no live data', () => {
     ]);
   });
 
+  it('looks three hours ahead by default and into the next service day', () => {
+    // 10:30 pm on Friday. The weekend trip runs at 8:15 am on Saturday, outside three hours.
+    const lateEvening = new Date('2026-11-27T09:30:00.000Z');
+
+    expect(departures({ stopId: 'c', now: lateEvening })).toEqual([]);
+    expect(
+      departures({ stopId: 'c', now: lateEvening, windowMinutes: 600 }).map((d) => [
+        d.tripId,
+        clock(d.scheduledAt),
+      ]),
+    ).toEqual([['weekend', '08:15']]);
+  });
+
   it('stops at the limit', () => {
     expect(departures({ stopId: 'c', limit: 1 })).toHaveLength(1);
   });
@@ -172,14 +185,17 @@ describe('departuresAt with live data', () => {
     expect(clock(first?.expectedAt ?? null)).toBe('08:15');
   });
 
-  it('leaves out a live trip when the feed does not say where it is', () => {
+  it('takes the calendar time and adds the delay when the feed does not say where the trip is', () => {
     const found = departures({
       stopId: 'c',
       services: [service('nx', 1200, 'very_late')],
       positions: [],
     });
 
-    expect(found.map((d) => d.tripId)).toEqual(['early', 'later']);
+    expect(found.map((d) => d.tripId)).toEqual(['early', 'nx', 'later']);
+    expect(found[1]).toMatchObject({ live: true, status: 'very_late', delaySeconds: 1200 });
+    expect(clock(found[1]?.scheduledAt ?? null)).toBe('08:05');
+    expect(clock(found[1]?.expectedAt ?? null)).toBe('08:25');
   });
 
   it('leaves out a trip that has reached or passed the stop', () => {
@@ -228,7 +244,7 @@ describe('departuresAt with live data', () => {
     expect(found.map((d) => [d.tripId, clock(d.expectedAt)])).toEqual([['early', '08:12']]);
   });
 
-  it('leaves out a live trip whose reported stop is not in the timetable', () => {
+  it('leaves out a live trip with no usable position when scheduled trips are off', () => {
     const found = departures({
       stopId: 'c',
       includeScheduled: false,

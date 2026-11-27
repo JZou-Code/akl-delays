@@ -10,13 +10,27 @@ export interface DepartureTableProps {
   now: Date;
 }
 
-// The expected time when the service has reported, the timetable's time when it has not.
-function dueAt(departure: Departure): string {
-  return departure.expectedAt ?? departure.scheduledAt;
+// The time the service is expected when it has reported, the timetable's time when it has not.
+function Expected({ departure, now }: { departure: Departure; now: Date }): ReactElement {
+  if (departure.status === 'cancelled') return <span className="detail">Not running</span>;
+  if (departure.expectedAt === null) {
+    return (
+      <>
+        <span className="detail">No live time</span>
+        <span className="detail">{formatWait(departure.scheduledAt, now)}</span>
+      </>
+    );
+  }
+  return (
+    <>
+      {formatTime(departure.expectedAt)}
+      <span className="detail">{formatWait(departure.expectedAt, now)}</span>
+    </>
+  );
 }
 
 function Running({ departure }: { departure: Departure }): ReactElement {
-  if (!departure.live) return <span className="detail">Scheduled, no live data</span>;
+  if (!departure.live) return <span className="detail">Not reported yet</span>;
   return (
     <>
       <StatusBadge status={departure.status} />
@@ -35,7 +49,10 @@ export function DepartureTable({ departures, now }: DepartureTableProps): ReactE
         <tr>
           <th scope="col">Route</th>
           <th scope="col">To</th>
-          <th scope="col">Due</th>
+          <th scope="col" className="wide-only">
+            Scheduled
+          </th>
+          <th scope="col">Expected</th>
           <th scope="col">Running</th>
         </tr>
       </thead>
@@ -48,11 +65,13 @@ export function DepartureTable({ departures, now }: DepartureTableProps): ReactE
               </Link>
             </th>
             <td className="stop">{destination(departure.headsign)}</td>
-            <td className="due">
-              {formatTime(dueAt(departure))}
-              {departure.status !== 'cancelled' && (
-                <span className="detail">{formatWait(dueAt(departure), now)}</span>
-              )}
+            <td className="time wide-only">{formatTime(departure.scheduledAt)}</td>
+            <td className="time">
+              <Expected departure={departure} now={now} />
+              {/* A narrow screen has no Scheduled column, so the time goes here. */}
+              <span className="detail narrow-only">
+                Scheduled {formatTime(departure.scheduledAt)}
+              </span>
             </td>
             <td className="running">
               <Running departure={departure} />

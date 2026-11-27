@@ -12,8 +12,8 @@ const NOW_INTERVAL_MS = 15_000;
 
 function emptyText(route: string): string {
   return route === ''
-    ? 'No services are due at this stop in the next hour.'
-    : `No services on a route starting with ${route} are due at this stop in the next hour.`;
+    ? 'No services are due at this stop in the next three hours.'
+    : `No services on a route starting with ${route} are due at this stop in the next three hours.`;
 }
 
 function Body({ polling, route }: { polling: Polling<StopDepartures>; route: string }) {
@@ -29,8 +29,9 @@ function Body({ polling, route }: { polling: Polling<StopDepartures>; route: str
         <DepartureTable departures={data.departures} now={now} />
       )}
       <p className="stop-note">
-        The due time is the timetable's time moved by how late the service is running now. A service
-        marked Scheduled has not reported yet, so its due time is the timetable's time.
+        Scheduled is the timetable's time. Expected is that time moved by how late or early the
+        service is running now. A service that has not reported yet has no expected time. The list
+        covers the next three hours.
       </p>
     </>
   );

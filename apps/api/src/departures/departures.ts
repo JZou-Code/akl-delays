@@ -1,6 +1,7 @@
 import type { Departure, Mode, ServiceDelay } from '@akl-delays/shared';
 import {
   aucklandDate,
+  nextDate,
   previousDate,
   serviceDayStart,
   type Timetable,
@@ -8,7 +9,7 @@ import {
 } from '../gtfs/index.ts';
 import type { TripPosition } from '../store/index.ts';
 
-export const DEFAULT_WINDOW_MINUTES = 60;
+export const DEFAULT_WINDOW_MINUTES = 180;
 export const DEFAULT_DEPARTURES = 20;
 // A trip with no live data stays on the list this long after its scheduled time.
 const SCHEDULED_GRACE_SECONDS = 60;
@@ -57,7 +58,8 @@ export function departuresAt(input: DeparturesInput): Departure[] {
   const live = new Map(input.services.map((service) => [service.tripId, service]));
   const positions = new Map(input.positions.map((position) => [position.tripId, position]));
   const today = aucklandDate(now);
-  const dates = [previousDate(today), today];
+  // Yesterday's service day can run past midnight, and the window can reach into tomorrow's.
+  const dates = [previousDate(today), today, nextDate(today)];
   const found: Timed[] = [];
 
   for (const trip of timetable.tripsAt(stopId)) {
@@ -78,11 +80,13 @@ export function departuresAt(input: DeparturesInput): Departure[] {
     trip.stopIds.forEach((id, index) => {
       if (id !== stopId || index === lastIndex) return;
 
-      if (service !== undefined && service.status !== 'cancelled') {
-        const position = positions.get(trip.tripId);
-        const reached = position === undefined ? -1 : trip.sequences.indexOf(position.stopSequence);
-        // The trip has passed this stop, or the feed does not say where it is.
-        if (position === undefined || reached === -1 || index <= reached) return;
+      const position = positions.get(trip.tripId);
+      const reached = position === undefined ? -1 : trip.sequences.indexOf(position.stopSequence);
+      const running = service !== undefined && service.status !== 'cancelled';
+
+      if (running && position !== undefined && reached !== -1) {
+        // The trip has reported at this stop or a later one, so it has passed.
+        if (index <= reached) return;
         // The timetable gives the gap from the stop the trip reported at to this one.
         const scheduled =
           Date.parse(position.scheduledAt) / 1000 + trip.seconds[index]! - trip.seconds[reached]!;
@@ -104,16 +108,19 @@ export function departuresAt(input: DeparturesInput): Departure[] {
       }
 
       if (!includeScheduled) return;
+      // The feed does not say where the trip is, so its times come from the calendar.
+      const delay = running ? service.delaySeconds : null;
       for (const scheduled of calendarTimes(trip, index, timetable, dates)) {
-        if (scheduled < nowSeconds - SCHEDULED_GRACE_SECONDS || scheduled > latest) continue;
+        const due = scheduled + (delay ?? 0);
+        if (due < nowSeconds - SCHEDULED_GRACE_SECONDS || due > latest) continue;
         found.push({
-          at: scheduled,
+          at: due,
           departure: {
             ...base,
             scheduledAt: iso(scheduled),
-            expectedAt: null,
-            delaySeconds: null,
-            status: service === undefined ? 'unknown' : 'cancelled',
+            expectedAt: delay === null ? null : iso(due),
+            delaySeconds: delay,
+            status: service === undefined ? 'unknown' : service.status,
             live: service !== undefined,
           },
         });

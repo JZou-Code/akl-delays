@@ -31,6 +31,11 @@ export function previousDate(date: string): string {
   return day.toISOString().slice(0, 10).replaceAll('-', '');
 }
 
+export function nextDate(date: string): string {
+  const day = new Date(Date.UTC(+date.slice(0, 4), +date.slice(4, 6) - 1, +date.slice(6, 8) + 1));
+  return day.toISOString().slice(0, 10).replaceAll('-', '');
+}
+
 // Monday is 0, as in the column order of calendar.txt.
 export function weekday(date: string): number {
   const day = new Date(Date.UTC(+date.slice(0, 4), +date.slice(4, 6) - 1, +date.slice(6, 8)));
