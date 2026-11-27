@@ -39,7 +39,7 @@ export function BoardSection(props: BoardSectionProps): ReactElement {
         <p className="filter-hint">
           This list shows the stop each service last reported at. To see what is due at a stop,{' '}
           <Link to={`${STOPS_PATH}?${new URLSearchParams({ q: filters.stop }).toString()}`}>
-            find it on the Stops page
+            find it under Stop departures
           </Link>
           .
         </p>

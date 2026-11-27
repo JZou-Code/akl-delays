@@ -27,9 +27,9 @@ export function App(): ReactElement {
           </div>
           <nav aria-label="Main">
             <NavLink to="/" end>
-              Board
+              Live board
             </NavLink>
-            <NavLink to={STOPS_PATH}>Stops</NavLink>
+            <NavLink to={STOPS_PATH}>Stop departures</NavLink>
           </nav>
           <ThemeSelect />
         </div>

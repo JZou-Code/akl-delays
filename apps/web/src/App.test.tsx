@@ -58,8 +58,8 @@ describe('App', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'Auckland delays' })).toBeInTheDocument();
     const nav = screen.getByRole('navigation', { name: 'Main' });
-    expect(nav).toContainElement(screen.getByRole('link', { name: 'Board' }));
-    expect(nav).toContainElement(screen.getByRole('link', { name: 'Stops' }));
+    expect(nav).toContainElement(screen.getByRole('link', { name: 'Live board' }));
+    expect(nav).toContainElement(screen.getByRole('link', { name: 'Stop departures' }));
   });
 
   it('shows the stop search at /stops', () => {

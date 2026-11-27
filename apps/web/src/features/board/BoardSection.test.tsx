@@ -114,7 +114,7 @@ describe('BoardSection', () => {
   it('points to the Stops page when the list is filtered by stop', () => {
     renderSection({ data: { total: 0, services: [] } }, { stop: 'Albany Station' });
 
-    expect(screen.getByRole('link', { name: 'find it on the Stops page' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'find it under Stop departures' })).toHaveAttribute(
       'href',
       '/stops?q=Albany+Station',
     );
@@ -123,6 +123,6 @@ describe('BoardSection', () => {
   it('has no pointer to the Stops page without a stop filter', () => {
     renderSection({ data: { total: 1, services: [service] } }, { route: '70' });
 
-    expect(screen.queryByRole('link', { name: 'find it on the Stops page' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'find it under Stop departures' })).toBeNull();
   });
 });
