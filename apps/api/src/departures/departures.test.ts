@@ -108,6 +108,9 @@ describe('departuresAt with no live data', () => {
       delaySeconds: null,
       status: 'unknown',
       live: false,
+      gapSeconds: null,
+      scheduledGapSeconds: null,
+      cancelledInGap: 0,
     });
   });
 
@@ -260,5 +263,111 @@ describe('departuresAt with live data', () => {
     });
 
     expect(found).toEqual([]);
+  });
+});
+
+describe('departuresAt gaps', () => {
+  // Route 70 calls at stop c at 8:10 and 8:40.
+  function gaps(overrides: Partial<DeparturesInput> = {}) {
+    return departures({ stopId: 'c', ...overrides }).map((d) => [
+      d.tripId,
+      d.gapSeconds,
+      d.scheduledGapSeconds,
+      d.cancelledInGap,
+    ]);
+  }
+
+  it('gives the gap from the service before on the same route to the same place', () => {
+    expect(gaps()).toEqual([
+      ['nx', null, null, 0],
+      ['early', null, null, 0],
+      ['later', 1800, 1800, 0],
+    ]);
+  });
+
+  it('shows two services closing up when the first runs late', () => {
+    // The first 70 runs 25 minutes late, so it is due at 8:35, five minutes before the next.
+    const found = gaps({
+      routePrefix: '70',
+      services: [service('early', 1500, 'very_late')],
+      positions: [at('early', 1, '2026-11-26T18:50:00.000Z')],
+    });
+
+    expect(found).toEqual([
+      ['early', null, null, 0],
+      ['later', 300, 1800, 0],
+    ]);
+  });
+
+  it('measures both gaps between the same two services when a late one is passed', () => {
+    // The first 70 runs 35 minutes late, so it is due at 8:45, five minutes after the next.
+    const found = gaps({
+      routePrefix: '70',
+      services: [service('early', 2100, 'very_late')],
+      positions: [at('early', 1, '2026-11-26T18:50:00.000Z')],
+    });
+
+    expect(found).toEqual([
+      ['later', null, null, 0],
+      ['early', 300, 1800, 0],
+    ]);
+  });
+
+  it('gives no gap to a cancelled service or to the one after it when nothing comes before', () => {
+    const found = gaps({ routePrefix: '70', services: [service('early', 0, 'cancelled')] });
+
+    expect(found).toEqual([
+      ['early', null, null, 0],
+      ['later', null, null, 0],
+    ]);
+  });
+
+  it('runs the gap across a cancelled service and counts it', () => {
+    const three = parseTimetable({
+      trips: [
+        'route_id,service_id,trip_id,trip_headsign',
+        '70-1,Weekday-1,first,Botany to Britomart',
+        '70-1,Weekday-1,second,Botany to Britomart',
+        '70-1,Weekday-1,third,Botany to Britomart',
+      ].join('\n'),
+      calendar: [
+        'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date',
+        'Weekday-1,1,1,1,1,1,0,0,20261112,20270207',
+      ].join('\n'),
+      calendarDates: 'service_id,date,exception_type\n',
+      stopTimes: [
+        'trip_id,arrival_time,departure_time,stop_id,stop_sequence',
+        'first,08:10:00,08:10:00,c,1',
+        'first,08:30:00,08:30:00,z,2',
+        'second,08:20:00,08:20:00,c,1',
+        'second,08:40:00,08:40:00,z,2',
+        'third,08:30:00,08:30:00,c,1',
+        'third,08:50:00,08:50:00,z,2',
+      ].join('\n'),
+    });
+
+    const found = gaps({ timetable: three, services: [service('second', 0, 'cancelled')] });
+
+    expect(found).toEqual([
+      ['first', null, null, 0],
+      ['second', null, null, 0],
+      ['third', 1200, 1200, 1],
+    ]);
+  });
+
+  it('gives no gap when scheduled trips are off, because the list has holes', () => {
+    const found = gaps({
+      includeScheduled: false,
+      services: [service('early', 0, 'on_time'), service('later', 0, 'on_time')],
+      positions: [
+        at('early', 1, '2026-11-26T18:50:00.000Z'),
+        at('later', 1, '2026-11-26T19:20:00.000Z'),
+      ],
+    });
+
+    expect(found).toEqual([
+      ['early', null, null, 0],
+      ['later', null, null, 0],
+    ]);
   });
 });

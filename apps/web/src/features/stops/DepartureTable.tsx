@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { formatDelay, formatTime, formatWait, StatusBadge } from '../../components/index.ts';
 import { routePath } from '../route/index.ts';
 import { destination } from './destination.ts';
+import { gapNote } from './gap.ts';
 
 export interface DepartureTableProps {
   departures: readonly Departure[];
@@ -41,6 +42,12 @@ function Running({ departure }: { departure: Departure }): ReactElement {
   );
 }
 
+function Gap({ departure }: { departure: Departure }): ReactElement | null {
+  const note = gapNote(departure);
+  if (note === null) return null;
+  return <span className={`detail gap gap-${note.kind}`}>{note.text}</span>;
+}
+
 export function DepartureTable({ departures, now }: DepartureTableProps): ReactElement {
   return (
     <table className="services departures">
@@ -64,7 +71,10 @@ export function DepartureTable({ departures, now }: DepartureTableProps): ReactE
                 {departure.routeName ?? departure.routeId}
               </Link>
             </th>
-            <td className="stop">{destination(departure.headsign)}</td>
+            <td className="stop">
+              {destination(departure.headsign)}
+              <Gap departure={departure} />
+            </td>
             <td className="time wide-only">{formatTime(departure.scheduledAt)}</td>
             <td className="time">
               <Expected departure={departure} now={now} />

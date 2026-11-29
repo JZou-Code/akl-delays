@@ -21,6 +21,9 @@ const body: StopDepartures = {
       delaySeconds: 300,
       status: 'late',
       live: true,
+      gapSeconds: null,
+      scheduledGapSeconds: null,
+      cancelledInGap: 0,
     },
   ],
 };

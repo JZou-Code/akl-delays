@@ -510,6 +510,9 @@ describe('stop routes', () => {
     delaySeconds: 240,
     status: 'on_time' as const,
     live: true,
+    gapSeconds: null,
+    scheduledGapSeconds: null,
+    cancelledInGap: 0,
   };
 
   function setup(snapshot: Snapshot | null = snapshotOf()) {

@@ -18,6 +18,9 @@ const live: Departure = {
   delaySeconds: 300,
   status: 'late',
   live: true,
+  gapSeconds: null,
+  scheduledGapSeconds: null,
+  cancelledInGap: 0,
 };
 
 const scheduled: Departure = {
@@ -91,6 +94,20 @@ describe('DepartureTable', () => {
     const row = rowOf({ ...live, expectedAt: '2026-11-19T18:58:00.000Z' });
 
     expect(row).toHaveTextContent('due');
+  });
+
+  it('says when a service comes long after the one before it', () => {
+    const row = rowOf({ ...live, gapSeconds: 1560, scheduledGapSeconds: 600 });
+
+    expect(
+      within(row).getByText('26 min after the NX1 before it. The timetable has them 10 min apart.'),
+    ).toHaveClass('gap-long');
+  });
+
+  it('says nothing about the gap when it is as the timetable has it', () => {
+    const row = rowOf({ ...live, gapSeconds: 600, scheduledGapSeconds: 600 });
+
+    expect(row).not.toHaveTextContent('before it');
   });
 
   it('gives the scheduled time a second time for a narrow screen', () => {

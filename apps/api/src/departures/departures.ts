@@ -52,6 +52,40 @@ function calendarTimes(
     .map((date) => serviceDayStart(date) + trip.seconds[index]!);
 }
 
+function scheduledSeconds({ departure }: Timed): number {
+  return Date.parse(departure.scheduledAt) / 1000;
+}
+
+// Fills in the gap from the service before, for services of one route going to one place.
+function setGaps(found: readonly Timed[]): void {
+  const groups = new Map<string, Timed[]>();
+  for (const timed of found) {
+    const key = `${timed.departure.routeId} ${timed.departure.headsign ?? ''}`;
+    const group = groups.get(key);
+    if (group === undefined) groups.set(key, [timed]);
+    else group.push(timed);
+  }
+  for (const group of groups.values()) {
+    const cancelled = group
+      .filter(({ departure }) => departure.status === 'cancelled')
+      .map(scheduledSeconds);
+    // A cancelled service does not come, so the wait runs on to the next one that does.
+    const coming = group
+      .filter(({ departure }) => departure.status !== 'cancelled')
+      .sort((a, b) => a.at - b.at);
+    coming.forEach((timed, index) => {
+      const before = coming[index - 1];
+      if (before === undefined) return;
+      // A late service can be passed, so the two are not always in timetable order.
+      const from = Math.min(scheduledSeconds(before), scheduledSeconds(timed));
+      const to = Math.max(scheduledSeconds(before), scheduledSeconds(timed));
+      timed.departure.gapSeconds = timed.at - before.at;
+      timed.departure.scheduledGapSeconds = to - from;
+      timed.departure.cancelledInGap = cancelled.filter((at) => at > from && at < to).length;
+    });
+  }
+}
+
 export function departuresAt(input: DeparturesInput): Departure[] {
   const { stopId, timetable, now, includeScheduled } = input;
   const nowSeconds = now.getTime() / 1000;
@@ -106,6 +140,9 @@ export function departuresAt(input: DeparturesInput): Departure[] {
             delaySeconds: service.delaySeconds,
             status: service.status,
             live: true,
+            gapSeconds: null,
+            scheduledGapSeconds: null,
+            cancelledInGap: 0,
           },
         });
         return;
@@ -126,12 +163,17 @@ export function departuresAt(input: DeparturesInput): Departure[] {
             delaySeconds: delay,
             status: service === undefined ? 'unknown' : service.status,
             live: service !== undefined,
+            gapSeconds: null,
+            scheduledGapSeconds: null,
+            cancelledInGap: 0,
           },
         });
       }
     });
   }
 
+  // With scheduled trips off, the list has holes, so a gap between two of its rows means nothing.
+  if (includeScheduled) setGaps(found);
   return found
     .sort((a, b) => a.at - b.at)
     .slice(0, input.limit ?? DEFAULT_DEPARTURES)

@@ -120,6 +120,12 @@ The list holds what is due in the next three hours, soonest first, at most 20. A
 
 With the recorded sample, step 4 is off. The recording's clock is moved to now, so the timetable's own times do not fit it. Only the recorded trips are listed.
 
+A trip the snapshot names as finished is left out before step 1. It reached its last stop early, so the timetable would still have it at this stop.
+
+Each service also carries the gap from the service before it on the same route with the same headsign: `gapSeconds` as it is expected, `scheduledGapSeconds` as the timetable has the same two services, and `cancelledInGap`, the cancelled services the timetable has between them. A cancelled service is skipped, so the gap runs on to the next one that comes. A service with no live time counts at its timetable time. The first service of a route has no gap, because the one before it has left the list. With the recorded sample the gaps are not set, because the list has holes where the unrecorded trips would be.
+
+The page turns the gap into a sentence under the destination in three cases. Two services are bunched when they are two minutes apart or less and the timetable has them five minutes apart or more. A gap is long when it is five minutes over the timetable's and at least half as long again. Any other gap with a cancelled service in it is named for that.
+
 `q` on the stop search is text of 1 to 50 characters. Every word has to be in the stop's name or start its number. A stop that no trip calls at is left out. Both stop routes answer 503 when no timetable is loaded, and the departures route answers 404 for a stop it does not know.
 
 ## Web app

@@ -2,6 +2,18 @@
 
 Newest first. Each entry says what was chosen and why.
 
+## 2026-11-30: the stop list says when a gap is far from the timetable's
+
+AT's app lists each service with its time. It does not say that two buses of one route are about to arrive together, or that the next one is 25 minutes behind them when the timetable has 8. A rider waiting for one route cares about that more than about any single delay.
+
+The gap is between two services of the same route with the same headsign. Both gaps, the expected one and the timetable's, are measured between the same two services. The first version took the timetable's gap from the service before in timetable order. When a late bus was passed by the one behind it, the two gaps were about different buses and the note was lost.
+
+The thresholds are picked by eye, not measured: bunched at two minutes or less when the timetable has five or more, long at five minutes over the timetable and half as long again. On the live feed at 9:40 am on 30 November 2026, 49 busy stops gave nine notes, so the list is not full of them.
+
+A service with no live time counts at its timetable time. If it never runs, the gap after it is longer than shown. The row says it has not reported yet.
+
+Nothing here needs history. Each note can be checked against the two rows it is about.
+
 ## 2026-11-30: a trip at its last stop is left out
 
 A trip stays in the feed for some minutes after it reaches its last stop. The board counted it as running. Now the poller leaves out a trip whose reported stop is the last one the timetable has for it. Stop departures skip it too, so a bus that finished early is not listed again from the timetable.
@@ -25,6 +37,10 @@ Not checked: how close the expected time is to when the bus really comes. That n
 The timetable is kept in memory, not in a database. It is 114 MB as a file and about 90 MB of heap once loaded, and it loads in under a second. The project has no database yet. When history goes into PostgreSQL the timetable can go with it.
 
 A trip that ends at the stop is not listed. A third of the trips in a fresh feed sit at their last stop, already finished, so listing them would fill a terminus with services nobody can board.
+
+## 2026-11-30: history is put off
+
+Punctuality by route and hour needs every poll kept for weeks. A collector that is down for an hour makes the figures for that hour wrong, and a personal project has no budget to keep one running without gaps. So the work after departures uses only the current snapshot and the timetable.
 
 ## 2026-11-27: the board still counts trips that have finished
 

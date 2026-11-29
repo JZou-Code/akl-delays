@@ -94,6 +94,13 @@ export interface Departure {
   status: DelayStatus;
   // False when the trip is in the timetable but the feed has not reported it.
   live: boolean;
+  // Seconds after the service before this one on the same route to the same place, cancelled ones skipped.
+  // null for a cancelled service, for the first one listed, and when the timetable is not used.
+  gapSeconds: number | null;
+  // How far apart the timetable has the same two services.
+  scheduledGapSeconds: number | null;
+  // The cancelled services the timetable has between the two.
+  cancelledInGap: number;
 }
 
 export interface StopDepartures {

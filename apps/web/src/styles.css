@@ -9,6 +9,7 @@
   --border: light-dark(#d8dce1, #383e47);
   --control-border: light-dark(#8b949e, #6b7480);
   --link: light-dark(#0b57d0, #8fb8f6);
+  --warn: light-dark(#b45309, #e0a458);
   font-family:
     system-ui,
     -apple-system,
@@ -549,6 +550,14 @@ input[type='search'],
 .departures .time {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+/* A gap far from the timetable's is the one thing on a row a rider would not work out alone, so it is marked. */
+.departures .gap {
+  margin-top: 0.25rem;
+  padding-left: 0.5rem;
+  border-left: 3px solid var(--warn);
+  color: var(--fg);
 }
 
 .departures .status + .detail {
