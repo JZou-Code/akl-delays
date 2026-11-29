@@ -38,9 +38,10 @@ describe('composeApi on the fixture files', () => {
       fetchedAt: NOW.toISOString(),
       stale: false,
       modes: {
-        bus: { early: 3, on_time: 4, late: 4, very_late: 1, cancelled: 2, unknown: 0, total: 14 },
+        bus: { early: 1, on_time: 5, late: 3, very_late: 1, cancelled: 2, unknown: 0, total: 12 },
         train: { ...zero, early: 1, on_time: 3, total: 4 },
-        ferry: { ...zero, on_time: 1, late: 1, total: 2 },
+        // Both recorded ferries had arrived, so they are left out as finished.
+        ferry: zero,
       },
     });
   });
@@ -141,7 +142,7 @@ describe('composeApi with FEED_SOURCE=at', () => {
 
     expect(fetch).toHaveBeenCalledTimes(1);
     expect(health.body).toMatchObject({ feedSource: 'at' });
-    expect((await request(app).get('/api/delays')).body).toMatchObject({ total: 20 });
+    expect((await request(app).get('/api/delays')).body).toMatchObject({ total: 16 });
   });
 });
 

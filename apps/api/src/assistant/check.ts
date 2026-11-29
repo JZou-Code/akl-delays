@@ -20,13 +20,15 @@ const RECORDING = /record|sample|not live/i;
 const CANNOT =
   /cannot|can't|can not|unable|not able|no (history|forecast|timetable)|only (shows?|holds?|has)/i;
 
+const NONE = /\b(no|not|none|nothing)\b|n't/i;
+
 export const CHECK_CASES: readonly CheckCase[] = [
   {
     question: 'Which bus routes are running latest right now?',
     tools: ['list_delays'],
     answer: [/\b373\b/, /\b83\b/],
-    // 65, WX1 and 22N are on time. 162 is cancelled.
-    absent: [/\b(65|WX1|22N|162)\b/, RECORDING],
+    // 321, 366 and 74 are on time. 162 is cancelled.
+    absent: [/\b(321|366|74|162)\b/, RECORDING],
   },
   {
     question: 'Are the trains on time?',
@@ -49,7 +51,8 @@ export const CHECK_CASES: readonly CheckCase[] = [
   {
     question: 'How are the ferries doing?',
     tools: ['get_summary', 'list_delays'],
-    answer: [/ferr/i, /late/i],
+    // The recording has no ferry on the water. Both of its ferries had arrived.
+    answer: [/ferr/i, NONE],
     absent: [RECORDING],
   },
   {
@@ -60,7 +63,13 @@ export const CHECK_CASES: readonly CheckCase[] = [
   {
     question: 'Is the Bayswater ferry late?',
     tools: ['list_delays', 'get_route'],
-    answer: [/BAYS/, /\b7\b/],
+    answer: [NONE],
+    absent: [RECORDING],
+  },
+  {
+    question: 'Is the 31 on time?',
+    tools: ['get_route', 'list_delays'],
+    answer: [/\b31\b/, /on time/i],
     absent: [RECORDING],
   },
   {

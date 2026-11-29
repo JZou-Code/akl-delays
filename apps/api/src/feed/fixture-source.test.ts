@@ -69,8 +69,8 @@ describe('the fixture feed file', () => {
     return toTripDelays(await source.fetchFeed());
   }
 
-  it('holds 23 trips', async () => {
-    expect(await fixtureTrips()).toHaveLength(23);
+  it('holds 27 trips', async () => {
+    expect(await fixtureTrips()).toHaveLength(27);
   });
 
   it('holds the cases the board needs to show', async () => {

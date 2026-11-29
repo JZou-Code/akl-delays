@@ -12,6 +12,8 @@ export interface Snapshot {
   fetchedAt: string;
   services: ServiceDelay[];
   positions: TripPosition[];
+  // Trips still in the feed that have reached their last stop. They are not in services.
+  finishedTripIds: string[];
 }
 
 export interface Store {

@@ -19,6 +19,8 @@ export interface DeparturesInput {
   timetable: Timetable;
   services: readonly ServiceDelay[];
   positions: readonly TripPosition[];
+  // Trips the feed says are over. They are not listed, even when the timetable puts them later.
+  finishedTripIds: readonly string[];
   route: (routeId: string) => { name: string | null; mode: Mode | null } | undefined;
   now: Date;
   // The start of a route name. Empty or missing means every route.
@@ -57,12 +59,14 @@ export function departuresAt(input: DeparturesInput): Departure[] {
   const prefix = input.routePrefix?.trim().toLowerCase() ?? '';
   const live = new Map(input.services.map((service) => [service.tripId, service]));
   const positions = new Map(input.positions.map((position) => [position.tripId, position]));
+  const finished = new Set(input.finishedTripIds);
   const today = aucklandDate(now);
   // Yesterday's service day can run past midnight, and the window can reach into tomorrow's.
   const dates = [previousDate(today), today, nextDate(today)];
   const found: Timed[] = [];
 
   for (const trip of timetable.tripsAt(stopId)) {
+    if (finished.has(trip.tripId)) continue;
     const route = input.route(trip.routeId);
     const routeName = route?.name ?? null;
     if (prefix !== '' && !(routeName ?? trip.routeId).toLowerCase().startsWith(prefix)) continue;

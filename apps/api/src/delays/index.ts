@@ -1,3 +1,5 @@
+export { hasFinished } from './finished.ts';
+export type { LastSequence, TripProgress } from './finished.ts';
 export { toServiceDelay } from './join.ts';
 export type { Lookups, TripInput } from './join.ts';
 export { routeDetail } from './route.ts';

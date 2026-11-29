@@ -181,7 +181,9 @@ Commits 1 to 10 need no key to write or to test. Commit 6 is the first that can 
 
 - The answers vary from run to run. Over four runs of the twelve questions on 27 November 2026, three passed 12 of 12 and one passed 11: the answer to "Which bus routes are running latest right now?" also named a route that was not late.
 
+- Trips at their last stop were left out on 30 November 2026, which took both ferries out of the fixture. The ferry questions now expect an answer that says none is running, and a question about an on-time bus was added. The script passed 13 of 13 with 64,346 input tokens and 2,546 output tokens.
+
 ## Not checked
 
 - The token counts in the example response above are made up.
-- Questions outside the ten in the check script, apart from eight asked by hand on the live feed.
+- Questions outside the thirteen in the check script, apart from eight asked by hand on the live feed.

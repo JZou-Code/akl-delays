@@ -20,3 +20,7 @@ O-W-201,Weekday-5,259-860002-52860-2-H111410-780d0571,Henderson 2 To Onehunga Vi
 68-202,Weekday-1,68-06804-51600-2-319a9b1e,Onehunga Station To New Lynn,1
 BAYS-240,Weekday-4,369-90011-51900-2-503066830-b7cae923,Bayswater To Downtown,0
 MTIA-209,Daily-1,902-98013-50400-1-e927d41a,Waiheke Island 1 To Downtown Pier 11 Via Devonport 2,0
+31-203,Weekday-2,1026-03109-51180-2-4d4835fb,Mangere Town Centre to Botany Town Centre Via Otara,0
+366-203,Weekday-1,1041-36608-52140-2-e6358322,Manukau Bus Station to Manurewa Via The Gardens,1
+321-202,Weekday-1,1072-32101-51300-2-bb3e6340,Middlemore Station To Britomart Via Greenlane Hospital,0
+74-221,Weekday-1,1265-07401-51600-2-5d87bba8,Onehunga To Glen Innes Via Panmure,0

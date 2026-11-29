@@ -2,6 +2,18 @@
 
 Newest first. Each entry says what was chosen and why.
 
+## 2026-11-30: a trip at its last stop is left out
+
+A trip stays in the feed for some minutes after it reaches its last stop. The board counted it as running. Now the poller leaves out a trip whose reported stop is the last one the timetable has for it. Stop departures skip it too, so a bus that finished early is not listed again from the timetable.
+
+On the live feed at 9:26 am on 30 November 2026 this left out 526 of 1,131 fresh trips. On the two saved feeds it was 395 of 890 and 323 of 872.
+
+A cancelled trip stays, because the board has to show it. A trip the timetable does not hold stays, because nothing says where it ends. With no timetable loaded, nothing is left out.
+
+Ferries are the cost. In the two saved feeds and the live one, every ferry that was not cancelled was at its last stop: one in the first saved feed, two in the second, and the live feed had none. The feed seems to report a ferry only when it arrives. So the board shows cancelled ferries and no running ones. The earlier board showed arrived ferries as running, which was wrong in a different way. Stop departures still list ferries from the timetable, marked as not live.
+
+The recorded fixture had 20 services and 8 of them had finished, both ferries among them. Four running buses from the same response were added, so it now gives 16.
+
 ## 2026-11-27: departures come from the timetable moved by the live delay
 
 A rider wants to know when the next 70 reaches their stop. The feed cannot say: it gives one stop for each trip, the last one it reported at. So the project loads AT's timetable and works the time out. The scheduled time at the rider's stop is the scheduled time at the reported stop plus the timetable's gap between the two. The expected time adds the trip's current delay.
@@ -16,7 +28,7 @@ A trip that ends at the stop is not listed. A third of the trips in a fresh feed
 
 ## 2026-11-27: the board still counts trips that have finished
 
-Found while building departures and not fixed. A trip stays in the feed for some minutes after it reaches its last stop. On the saved feed, 323 of 872 fresh trips were at their last stop. The board and the summary count them as running. The timetable now says which stop is a trip's last, so they could be left out. That changes every count on the board, so it is left for its own change.
+Fixed on 30 November 2026, see the entry above. Found while building departures and not fixed then. A trip stays in the feed for some minutes after it reaches its last stop. On the saved feed, 323 of 872 fresh trips were at their last stop. The board and the summary count them as running. The timetable now says which stop is a trip's last, so they could be left out. That changes every count on the board, so it is left for its own change.
 
 ## 2026-11-27: route and stop are two filters
 

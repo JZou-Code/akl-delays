@@ -63,12 +63,12 @@ describe('get_summary', () => {
     expect(result).toMatchObject({
       stale: false,
       modes: {
-        bus: { late: 4, very_late: 1, cancelled: 2, total: 14 },
+        bus: { late: 3, very_late: 1, cancelled: 2, total: 12 },
         train: { on_time: 3, total: 4 },
-        ferry: { late: 1, total: 2 },
+        ferry: { total: 0 },
       },
     });
-    expect(summary).toBe('20 services');
+    expect(summary).toBe('16 services');
   });
 
   it('passes on that the data is stale', () => {
@@ -84,17 +84,17 @@ describe('list_delays', () => {
   it('returns the ten latest services when given nothing', () => {
     const { result, summary } = call('list_delays', {});
 
-    expect(result).toMatchObject({ total: 20 });
+    expect(result).toMatchObject({ total: 16 });
     expect((result as { services: unknown[] }).services).toHaveLength(10);
-    expect(summary).toBe('20 services, read the first 10');
+    expect(summary).toBe('16 services, read the first 10');
   });
 
   it('cuts a service down to five fields and gives the delay in minutes', () => {
     const { result } = call('list_delays', { limit: 1 });
 
     expect(result).toEqual({
-      total: 20,
-      byStatus: { early: 4, on_time: 8, late: 5, very_late: 1, cancelled: 2 },
+      total: 16,
+      byStatus: { early: 2, on_time: 8, late: 3, very_late: 1, cancelled: 2 },
       services: [
         { route: '373', mode: 'bus', status: 'very_late', delayMinutes: 46, stop: 'Smiths Avenue' },
       ],
@@ -126,10 +126,10 @@ describe('list_delays', () => {
     expect(result).toMatchObject({ total: 4, services: [{ mode: 'train', status: 'early' }] });
   });
 
-  it('returns every service at the limit of 20', () => {
+  it('returns every service when the limit is above the count', () => {
     const { result } = call('list_delays', { limit: MAX_SERVICES });
 
-    expect((result as { services: unknown[] }).services).toHaveLength(20);
+    expect((result as { services: unknown[] }).services).toHaveLength(16);
   });
 
   it.each([{ limit: MAX_SERVICES + 1 }, { limit: 0 }, { mode: 'tram' }, { colour: 'red' }])(
@@ -160,8 +160,8 @@ describe('list_delays counts', () => {
     const { result } = call('list_delays', { mode: 'bus', limit: 1 });
 
     expect(result).toMatchObject({
-      total: 14,
-      byStatus: { early: 3, on_time: 4, late: 4, very_late: 1, cancelled: 2 },
+      total: 12,
+      byStatus: { early: 1, on_time: 5, late: 3, very_late: 1, cancelled: 2 },
     });
     expect((result as { services: unknown[] }).services).toHaveLength(1);
   });

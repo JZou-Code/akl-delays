@@ -348,6 +348,131 @@
         "is_deleted": false
       },
       {
+        "id": "1026-03109-51180-2-4d4835fb",
+        "trip_update": {
+          "trip": {
+            "trip_id": "1026-03109-51180-2-4d4835fb",
+            "start_time": "14:13:00",
+            "start_date": "20261124",
+            "schedule_relationship": 0,
+            "route_id": "31-203",
+            "direction_id": 0
+          },
+          "stop_time_update": {
+            "stop_sequence": 31,
+            "arrival": {
+              "delay": -6,
+              "time": 1795485234,
+              "uncertainty": 0
+            },
+            "departure": {
+              "delay": 15,
+              "time": 1795485255,
+              "uncertainty": 9
+            },
+            "stop_id": "2054-db3a8564",
+            "schedule_relationship": 0
+          },
+          "vehicle": {
+            "id": "47416",
+            "label": "RT7416"
+          },
+          "timestamp": 1795485234,
+          "delay": 15
+        },
+        "is_deleted": false
+      },
+      {
+        "id": "1072-32101-51300-2-bb3e6340",
+        "trip_update": {
+          "trip": {
+            "trip_id": "1072-32101-51300-2-bb3e6340",
+            "start_time": "14:15:00",
+            "start_date": "20261124",
+            "schedule_relationship": 0,
+            "route_id": "321-202",
+            "direction_id": 0
+          },
+          "stop_time_update": {
+            "stop_sequence": 28,
+            "departure": {
+              "delay": 43,
+              "time": 1795485214,
+              "uncertainty": 0
+            },
+            "stop_id": "8069-bd0dc0bc",
+            "schedule_relationship": 0
+          },
+          "vehicle": {
+            "id": "14289",
+            "label": "NB4289"
+          },
+          "timestamp": 1795485214,
+          "delay": 7
+        },
+        "is_deleted": false
+      },
+      {
+        "id": "1265-07401-51600-2-5d87bba8",
+        "trip_update": {
+          "trip": {
+            "trip_id": "1265-07401-51600-2-5d87bba8",
+            "start_time": "14:20:00",
+            "start_date": "20261124",
+            "schedule_relationship": 0,
+            "route_id": "74-221",
+            "direction_id": 0
+          },
+          "stop_time_update": {
+            "stop_sequence": 18,
+            "departure": {
+              "delay": 15,
+              "time": 1795485195,
+              "uncertainty": 0
+            },
+            "stop_id": "1759-1cb249c7",
+            "schedule_relationship": 0
+          },
+          "vehicle": {
+            "id": "26233",
+            "label": "GB5233"
+          },
+          "timestamp": 1795485195,
+          "delay": 31
+        },
+        "is_deleted": false
+      },
+      {
+        "id": "1041-36608-52140-2-e6358322",
+        "trip_update": {
+          "trip": {
+            "trip_id": "1041-36608-52140-2-e6358322",
+            "start_time": "14:29:00",
+            "start_date": "20261124",
+            "schedule_relationship": 0,
+            "route_id": "366-203",
+            "direction_id": 1
+          },
+          "stop_time_update": {
+            "stop_sequence": 20,
+            "departure": {
+              "delay": 81,
+              "time": 1795485201,
+              "uncertainty": 0
+            },
+            "stop_id": "2066-48d1d392",
+            "schedule_relationship": 0
+          },
+          "vehicle": {
+            "id": "22022",
+            "label": "RT9022"
+          },
+          "timestamp": 1795485201,
+          "delay": 32
+        },
+        "is_deleted": false
+      },
+      {
         "id": "257-870007-51660-2-A118B129170-ce5ad954",
         "trip_update": {
           "trip": {

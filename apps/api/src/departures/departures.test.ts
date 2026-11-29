@@ -68,6 +68,7 @@ function departures(overrides: Partial<DeparturesInput> & { stopId: string }) {
     timetable,
     services: [],
     positions: [],
+    finishedTripIds: [],
     route: (routeId) => ({ name: ROUTES[routeId] ?? null, mode: 'bus' }),
     now: NOW,
     includeScheduled: true,
@@ -154,6 +155,12 @@ describe('departuresAt with no live data', () => {
   it('leaves out a trip that ends at the stop, because nobody can board it', () => {
     expect(departures({ stopId: 'd' })).toEqual([]);
     expect(departures({ stopId: 'z' })).toEqual([]);
+  });
+
+  it('leaves out a trip the feed says is over, even when the timetable has it later', () => {
+    const found = departures({ stopId: 'c', finishedTripIds: ['early'] });
+
+    expect(found.map((d) => d.tripId)).toEqual(['nx', 'later']);
   });
 
   it('gives nothing for a stop the timetable does not have', () => {

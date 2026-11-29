@@ -38,6 +38,7 @@ function snapshotOf(services: ServiceDelay[] = []): Snapshot {
     fetchedAt: '2026-11-19T19:00:05.000Z',
     services,
     positions: [],
+    finishedTripIds: [],
   };
 }
 

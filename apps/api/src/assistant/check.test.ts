@@ -78,8 +78,8 @@ describe('checkOutcome', () => {
 });
 
 describe('CHECK_CASES', () => {
-  it('holds twelve different questions', () => {
-    expect(new Set(CHECK_CASES.map(({ question }) => question)).size).toBe(12);
+  it('holds thirteen different questions', () => {
+    expect(new Set(CHECK_CASES.map(({ question }) => question)).size).toBe(13);
   });
 
   it('expects only tools that exist', () => {

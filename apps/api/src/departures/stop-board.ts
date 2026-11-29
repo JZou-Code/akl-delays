@@ -49,6 +49,7 @@ export function createStopBoard({
         timetable,
         services: snapshot.services,
         positions: snapshot.positions,
+        finishedTripIds: snapshot.finishedTripIds,
         route: (routeId) => gtfs.route(routeId),
         now: now(),
         includeScheduled,

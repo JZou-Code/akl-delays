@@ -9,6 +9,7 @@ function board(overrides: Partial<BoardView> = {}): BoardView {
       fetchedAt: '2026-11-24T01:54:05.000Z',
       services: [],
       positions: [],
+      finishedTripIds: [],
     },
     stale: false,
     feedSource: 'fixture',

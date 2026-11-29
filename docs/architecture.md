@@ -27,10 +27,10 @@ Each folder under `apps/api/src` has an `index.ts`. Imports between modules go t
 | `config` | Reads env vars once and checks them | nothing |
 | `feed` | `FeedSource` interface, the AT HTTP source, the fixture source, the feed schema, parsing into `TripDelay`, dropping stale trips | `config` types only |
 | `gtfs` | Loads `routes.txt` and `stops.txt`, answers lookups by id. Loads the timetable when the folder has `stop_times.txt`. Downloads the files from AT's GTFS zip | `shared` types |
-| `delays` | Status from seconds, join with route and stop, summary per mode | `shared` types |
+| `delays` | Status from seconds, join with route and stop, summary per mode, whether a trip has reached its last stop | `shared` types |
 | `departures` | Stop search, and the services due at a stop from the timetable and the snapshot | `gtfs`, `store` types |
 | `store` | Holds the latest snapshot and says whether it is stale: no successful fetch for more than three poll intervals | `shared` types |
-| `poller` | Runs fetch, parse, join, store on a timer. Checks the weekly call budget | `feed`, `gtfs`, `delays`, `store` |
+| `poller` | Runs fetch, parse, join, store on a timer. Leaves out stale trips and trips at their last stop. Checks the weekly call budget | `feed`, `gtfs`, `delays`, `store` |
 | `assistant` | Answers a question in plain English from the snapshot: read-only tools, the loop that lets a Claude model call them, the hourly limit | `store`, `delays`, `departures`, the Anthropic SDK |
 | `http` | Express app and routes | `store`, `delays`, `departures`, `assistant` |
 

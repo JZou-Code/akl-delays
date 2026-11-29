@@ -3,7 +3,7 @@ import { FeedError, parseFeed, type Feed, type FeedSource } from '../feed/index.
 import type { Gtfs } from '../gtfs/index.ts';
 import { createMemoryStore } from '../store/index.ts';
 import { CallBudgetError } from './budget.ts';
-import { createPoller, toPositions, type Schedule } from './poller.ts';
+import { createPoller, toPositions, toSnapshot, type Schedule } from './poller.ts';
 
 const NOW = new Date('2026-11-19T19:00:05.000Z');
 
@@ -92,6 +92,7 @@ describe('createPoller', () => {
         },
       ],
       positions: [],
+      finishedTripIds: [],
     });
   });
 
@@ -101,7 +102,7 @@ describe('createPoller', () => {
     await poller.start();
 
     expect(log).toHaveBeenCalledWith(
-      'poll ok: 2 services, 0 stale dropped, feed time 2026-11-19T19:00:00.000Z',
+      'poll ok: 2 services, 0 stale dropped, 0 finished dropped, feed time 2026-11-19T19:00:00.000Z',
     );
   });
 
@@ -115,7 +116,7 @@ describe('createPoller', () => {
 
     expect(store.get()?.services.map((service) => service.tripId)).toEqual(['trip-0']);
     expect(log).toHaveBeenCalledWith(
-      'poll ok: 1 services, 1 stale dropped, feed time 2026-11-19T19:00:00.000Z',
+      'poll ok: 1 services, 1 stale dropped, 0 finished dropped, feed time 2026-11-19T19:00:00.000Z',
     );
   });
 
@@ -226,5 +227,83 @@ describe('toPositions', () => {
         { ...trip, tripId: 't3', stopSequence: 2, stopScheduledAt: null },
       ]),
     ).toEqual([{ tripId: 't1', stopSequence: 4, scheduledAt: '2026-11-19T19:00:00.000Z' }]);
+  });
+});
+
+describe('toSnapshot', () => {
+  function feedAt(sequences: Record<string, number>, cancelled: string[] = []): Feed {
+    return parseFeed({
+      status: 'OK',
+      response: {
+        header: { timestamp: 1795114800, gtfs_realtime_version: '2.0' },
+        entity: Object.entries(sequences).map(([tripId, sequence]) => ({
+          id: tripId,
+          trip_update: {
+            trip: {
+              trip_id: tripId,
+              route_id: 'NX1-901',
+              schedule_relationship: cancelled.includes(tripId) ? 3 : 0,
+            },
+            stop_time_update: {
+              stop_id: '4002-901',
+              stop_sequence: sequence,
+              arrival: { time: 1795114700, delay: 60 },
+            },
+            delay: 60,
+          },
+        })),
+      },
+    });
+  }
+
+  // Every trip in this timetable has three stops.
+  const withTimetable: Gtfs = {
+    ...gtfs,
+    timetable: {
+      trip: (tripId) =>
+        tripId === 'unknown'
+          ? undefined
+          : {
+              tripId,
+              routeId: 'NX1-901',
+              serviceId: 'Daily',
+              headsign: null,
+              stopIds: ['a', 'b', 'c'],
+              sequences: [1, 2, 3],
+              seconds: [0, 60, 120],
+            },
+      tripsAt: () => [],
+      activeServices: () => new Set(),
+    },
+  };
+
+  function snapshotOf(feed: Feed, lookups: Gtfs) {
+    return toSnapshot({
+      feed,
+      gtfs: lookups,
+      maxUpdateAgeSeconds: 1200,
+      fetchedAt: NOW.toISOString(),
+    }).snapshot;
+  }
+
+  it('leaves out a trip that has reported at its last stop and names it as finished', () => {
+    const snapshot = snapshotOf(feedAt({ midway: 2, arrived: 3 }), withTimetable);
+
+    expect(snapshot.services.map((service) => service.tripId)).toEqual(['midway']);
+    expect(snapshot.positions.map((position) => position.tripId)).toEqual(['midway']);
+    expect(snapshot.finishedTripIds).toEqual(['arrived']);
+  });
+
+  it('keeps a cancelled trip and a trip the timetable does not hold', () => {
+    const snapshot = snapshotOf(feedAt({ gone: 3, unknown: 9 }, ['gone']), withTimetable);
+
+    expect(snapshot.services.map((service) => service.tripId)).toEqual(['gone', 'unknown']);
+    expect(snapshot.finishedTripIds).toEqual([]);
+  });
+
+  it('keeps every trip when no timetable is loaded', () => {
+    const snapshot = snapshotOf(feedAt({ arrived: 3 }), gtfs);
+
+    expect(snapshot.services).toHaveLength(1);
   });
 });

@@ -72,9 +72,9 @@ The zip is at https://gtfs.at.govt.nz/gtfs.zip and needs no key. On 24 November 
 
 ## The fixtures
 
-`apps/api/fixtures/tripupdates.json` is cut from the response recorded on 24 November 2026 at 14:54 NZDT. It holds 23 of the 1,663 trips. Licence plates are removed. Nothing else is changed.
+`apps/api/fixtures/tripupdates.json` is cut from the response recorded on 24 November 2026 at 14:54 NZDT. It holds 27 of the 1,663 trips. Licence plates are removed. Nothing else is changed.
 
-It has early, on-time, late and very late buses, four trains, two ferries, two cancelled trips, a school bus that `routes.txt` does not list, a vehicle with an empty id and three trips old enough for the 20-minute rule to drop. It has no late train and no trip without a delay, because the response had none.
+It has early, on-time, late and very late buses, four trains, two ferries, eight trips that have reached their last stop, two cancelled trips, a school bus that `routes.txt` does not list, a vehicle with an empty id and three trips old enough for the 20-minute rule to drop. It has no late train and no trip without a delay, because the response had none.
 
 `apps/api/fixtures/gtfs` holds the rows of the real `routes.txt` and `stops.txt` that those trips use.
 

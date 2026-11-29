@@ -79,12 +79,18 @@ The design is in [plan-ask.md](plan-ask.md).
 - [x] `assistant`: `get_departures`, a fourth tool, when a timetable is loaded
 - [x] `GET /api/delays` and the board filter by route and by stop together
 
+## 7. The gap between services
+
+- [x] `delays`, `poller`: leave trips that have reached their last stop out of the snapshot
+- [ ] `departures`, `web/features/stops`: the real gap between services of one route at a stop, next to the scheduled gap
+- [ ] A route as a line of stops with each running service on it
+- [ ] Whether a change between two services at a stop can be made
+
 ## Later
 
 Not planned in detail.
 
-- Keep history in PostgreSQL and show punctuality by route and hour
-- Leave trips that have reached their last stop out of the board and the summary
+- Keep history in PostgreSQL and show punctuality by route and hour. Put off on 30 November 2026: figures from history are only as good as the collector's uptime
 - Check the expected times at a stop against when the service really came
 - Vehicle positions on a map
 - Service alerts next to the routes they affect
