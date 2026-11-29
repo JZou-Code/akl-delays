@@ -7,6 +7,7 @@ import type {
   Health,
   Mode,
   RouteDetail,
+  StopConnections,
   SortKey,
   SortOrder,
   StopDepartures,
@@ -129,6 +130,16 @@ export function getDepartures(
   const path = `/api/stops/${encodeURIComponent(stopId)}/departures`;
   const search = route === '' ? '' : `?${new URLSearchParams({ route }).toString()}`;
   return getJson(path + search, options);
+}
+
+export function getConnections(
+  stopId: string,
+  from: string,
+  to: string,
+  options: CallOptions,
+): Promise<StopConnections> {
+  const path = `/api/stops/${encodeURIComponent(stopId)}/connections`;
+  return getJson(`${path}?${new URLSearchParams({ from, to }).toString()}`, options);
 }
 
 export function ask(question: string, options: CallOptions): Promise<AskResponse> {

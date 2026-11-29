@@ -28,7 +28,9 @@ function feedWith(timestamp: number, delays: number[], updatedAt?: number[]): Fe
 const gtfs: Gtfs = {
   route: (routeId) => (routeId === 'NX1-901' ? { routeId, name: 'NX1', mode: 'bus' } : undefined),
   stop: (stopId) =>
-    stopId === '4002-901' ? { stopId, name: 'Constellation Station', code: '4002' } : undefined,
+    stopId === '4002-901'
+      ? { stopId, name: 'Constellation Station', code: '4002', lat: null, lon: null }
+      : undefined,
   stops: () => [],
   timetable: null,
 };

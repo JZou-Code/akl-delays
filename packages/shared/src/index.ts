@@ -133,6 +133,38 @@ export interface StopDepartures {
   departures: Departure[];
 }
 
+// The first service of one route to one place that a rider can change to.
+export interface OnwardService {
+  routeId: string;
+  routeName: string | null;
+  headsign: string | null;
+  // Where it is boarded: the stop the rider gets off at, or one a short walk away.
+  stop: StopSummary;
+  walkSeconds: number;
+  // null when nothing listed leaves late enough to be caught.
+  next: {
+    tripId: string;
+    scheduledAt: string;
+    expectedAt: string | null;
+    live: boolean;
+    // Seconds left over once the rider has walked to the stop.
+    spareSeconds: number;
+  } | null;
+  // The service the timetable has the rider change to, when it can no longer be caught.
+  missed: { scheduledAt: string; cancelled: boolean } | null;
+}
+
+export interface Connection {
+  arrival: Departure;
+  onward: OnwardService[];
+}
+
+export interface StopConnections {
+  stop: StopSummary;
+  feedTimestamp: string;
+  connections: Connection[];
+}
+
 export const QUESTION_MAX_LENGTH = 300;
 
 export interface AskRequest {

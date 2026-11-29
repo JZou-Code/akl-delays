@@ -1,8 +1,13 @@
+export { ChangeSection } from './ChangeSection.tsx';
+export type { ChangeSectionProps } from './ChangeSection.tsx';
+export { ConnectionList } from './ConnectionList.tsx';
+export type { ConnectionListProps } from './ConnectionList.tsx';
 export { DepartureTable } from './DepartureTable.tsx';
 export type { DepartureTableProps } from './DepartureTable.tsx';
 export { STOP_PATH, STOPS_PATH, stopPath } from './paths.ts';
 export { StopPage } from './StopPage.tsx';
 export { StopsPage } from './StopsPage.tsx';
+export { useConnections } from './useConnections.ts';
 export { useDepartures } from './useDepartures.ts';
 export { useStopSearch } from './useStopSearch.ts';
 export type { StopSearchState } from './useStopSearch.ts';

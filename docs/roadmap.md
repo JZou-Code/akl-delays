@@ -84,7 +84,7 @@ The design is in [plan-ask.md](plan-ask.md).
 - [x] `delays`, `poller`: leave trips that have reached their last stop out of the snapshot
 - [x] `departures`, `web/features/stops`: the real gap between services of one route at a stop, next to the scheduled gap
 - [x] `departures`, `web/features/route`: a route as a line of stops for each direction, with each running service on it
-- [ ] Whether a change between two services at a stop can be made
+- [x] `departures`, `http`, `web/features/stops`: whether a change between two routes at a stop can be made
 
 ## Later
 
@@ -93,5 +93,6 @@ Not planned in detail.
 - Keep history in PostgreSQL and show punctuality by route and hour. Put off on 30 November 2026: figures from history are only as good as the collector's uptime
 - Check the expected times at a stop against when the service really came
 - Vehicle positions on a map
+- A tool for the assistant that checks a change at a stop
 - Service alerts next to the routes they affect
 - Deployment

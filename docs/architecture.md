@@ -28,7 +28,7 @@ Each folder under `apps/api/src` has an `index.ts`. Imports between modules go t
 | `feed` | `FeedSource` interface, the AT HTTP source, the fixture source, the feed schema, parsing into `TripDelay`, dropping stale trips | `config` types only |
 | `gtfs` | Loads `routes.txt` and `stops.txt`, answers lookups by id. Loads the timetable when the folder has `stop_times.txt`. Downloads the files from AT's GTFS zip | `shared` types |
 | `delays` | Status from seconds, join with route and stop, summary per mode, whether a trip has reached its last stop | `shared` types |
-| `departures` | Stop search, the services due at a stop, and the line of a route, all from the timetable and the snapshot | `gtfs`, `store` types |
+| `departures` | Stop search, the services due at a stop, the changes that can be made there, and the line of a route, all from the timetable and the snapshot | `gtfs`, `store` types |
 | `store` | Holds the latest snapshot and says whether it is stale: no successful fetch for more than three poll intervals | `shared` types |
 | `poller` | Runs fetch, parse, join, store on a timer. Leaves out stale trips and trips at their last stop. Checks the weekly call budget | `feed`, `gtfs`, `delays`, `store` |
 | `assistant` | Answers a question in plain English from the snapshot: read-only tools, the loop that lets a Claude model call them, the hourly limit | `store`, `delays`, `departures`, the Anthropic SDK |
@@ -91,6 +91,7 @@ Types are in `packages/shared`. All times are ISO 8601 strings in UTC.
 | `GET /api/routes/:routeId` | one route, its running services, and a line of stops for each direction with the services on it |
 | `GET /api/stops?q=` | `{ stops }`, at most 20, each `{ stopId, code, name }` |
 | `GET /api/stops/:stopId/departures?route=` | `{ stop, feedTimestamp, departures }`, soonest first, at most 20 |
+| `GET /api/stops/:stopId/connections?from=&to=` | `{ stop, feedTimestamp, connections }`, the next three arrivals on one route, each with the first service of another route that can be caught |
 | `POST /api/ask` with `{ question }` | `{ answer, steps, model, usage, feedSource, feedTimestamp }` |
 
 `ok` in the health response is true when a snapshot exists and is not stale. The health route answers 200 even before the first poll.
@@ -125,6 +126,19 @@ A trip the snapshot names as finished is left out before step 1. It reached its 
 Each service also carries the gap from the service before it on the same route with the same headsign: `gapSeconds` as it is expected, `scheduledGapSeconds` as the timetable has the same two services, and `cancelledInGap`, the cancelled services the timetable has between them. A cancelled service is skipped, so the gap runs on to the next one that comes. A service with no live time counts at its timetable time. The first service of a route has no gap, because the one before it has left the list. With the recorded sample the gaps are not set, because the list has holes where the unrecorded trips would be.
 
 The page turns the gap into a sentence under the destination in three cases. Two services are bunched when they are two minutes apart or less and the timetable has them five minutes apart or more. A gap is long when it is five minutes over the timetable's and at least half as long again. Any other gap with a cancelled service in it is named for that.
+
+## Changing at a stop
+
+`GET /api/stops/:stopId/connections` takes the start of two route names: `from`, the route the rider arrives on, and `to`, the route they change to. Both are text of 1 to 50 characters. A missing or empty one gets a 400.
+
+1. The arrivals are the services of `from` due at the stop in the next 90 minutes, at most three. They come from the same function as departures, turned round: a trip that starts at the stop is left out and a trip that ends there is kept. A cancelled one is skipped.
+2. The rider can board at the stop itself or at any stop within 200 metres in a straight line, from the places in `stops.txt`. The walk is the distance at 1.2 metres a second.
+3. For each arrival, the services of `to` at those stops are grouped by route and headsign. In each group, `next` is the first service that leaves after the rider has arrived and walked over. `spareSeconds` is what is left. When one trip calls at two of the stops, the stop that leaves more time is used.
+4. `missed` is the service the timetable has the rider change to, worked out the same way from the scheduled times, when it is cancelled or now leaves before the rider gets there. A service with no live time counts at its timetable time.
+
+With the recorded sample `missed` is not set, because the list has no timetable trips.
+
+The stop view has two boxes under the departures, Arriving on and Changing to, kept in the URL as `?from=` and `?to=`. It asks only when both are filled. Under two minutes to spare is marked as tight. The time to spare is rounded down.
 
 `q` on the stop search is text of 1 to 50 characters. Every word has to be in the stop's name or start its number. A stop that no trip calls at is left out. Both stop routes answer 503 when no timetable is loaded, and the departures route answers 404 for a stop it does not know.
 

@@ -1,7 +1,9 @@
-import type { Departure, RouteLine, StopSummary } from '@akl-delays/shared';
+import type { Connection, Departure, RouteLine, StopSummary } from '@akl-delays/shared';
 import type { Gtfs } from '../gtfs/index.ts';
 import type { Snapshot } from '../store/index.ts';
-import { departuresAt } from './departures.ts';
+import { connectionsFor } from './connections.ts';
+import { departuresAt, type DeparturesInput } from './departures.ts';
+import { nearbyStops } from './nearby.ts';
 import { routeLines } from './route-lines.ts';
 import { searchStops } from './stops.ts';
 
@@ -12,17 +14,28 @@ export interface StopBoardOptions {
   includeScheduled: boolean;
 }
 
+// A change is looked for among the services arriving in the next hour and a half.
+const ARRIVAL_WINDOW_MINUTES = 90;
+const ONWARD_LIMIT = 60;
+
+export interface ConnectionsQuery {
+  // The start of the name of the route the rider arrives on, and of the one they change to.
+  from: string;
+  to: string;
+}
+
 export interface DeparturesQuery {
   routePrefix?: string | undefined;
   limit?: number | undefined;
 }
 
-// Stop search, departures and route lines over one loaded timetable.
+// Stop search, departures, connections and route lines over one loaded timetable.
 export interface StopBoard {
   search(text: string, limit?: number): StopSummary[];
   // undefined for a stop that no trip in the timetable calls at.
   stop(stopId: string): StopSummary | undefined;
   departures(stopId: string, snapshot: Snapshot, query?: DeparturesQuery): Departure[];
+  connections(stopId: string, snapshot: Snapshot, query: ConnectionsQuery): Connection[];
   lines(routeId: string, snapshot: Snapshot): RouteLine[];
 }
 
@@ -38,6 +51,22 @@ export function createStopBoard({
   const stops: StopSummary[] = gtfs
     .stops()
     .map(({ stopId, code, name }) => ({ stopId, code, name }));
+  const served = gtfs.stops().filter((stop) => hasTrips(stop.stopId));
+  const summary = (stopId: string): StopSummary => {
+    const stop = gtfs.stop(stopId);
+    return { stopId, code: stop?.code ?? null, name: stop?.name ?? null };
+  };
+  const due = (snapshot: Snapshot, rest: Partial<DeparturesInput> & { stopId: string }) =>
+    departuresAt({
+      timetable,
+      services: snapshot.services,
+      positions: snapshot.positions,
+      finishedTripIds: snapshot.finishedTripIds,
+      route: (routeId) => gtfs.route(routeId),
+      now: now(),
+      includeScheduled,
+      ...rest,
+    });
   return {
     search: (text, limit) => searchStops({ stops, hasTrips, text, limit }),
     stop: (stopId) => {
@@ -46,18 +75,29 @@ export function createStopBoard({
       return { stopId, code: stop.code, name: stop.name };
     },
     departures: (stopId, snapshot, query = {}) =>
-      departuresAt({
+      due(snapshot, {
         stopId,
-        timetable,
-        services: snapshot.services,
-        positions: snapshot.positions,
-        finishedTripIds: snapshot.finishedTripIds,
-        route: (routeId) => gtfs.route(routeId),
-        now: now(),
-        includeScheduled,
         routePrefix: query.routePrefix,
         ...(query.limit === undefined ? {} : { limit: query.limit }),
       }),
+    connections: (stopId, snapshot, { from, to }) => {
+      const here = gtfs.stop(stopId);
+      if (here === undefined) return [];
+      return connectionsFor({
+        arrivals: due(snapshot, {
+          stopId,
+          routePrefix: from,
+          arriving: true,
+          windowMinutes: ARRIVAL_WINDOW_MINUTES,
+        }),
+        boarding: nearbyStops(here, served).map((near) => ({
+          stop: summary(near.stopId),
+          walkSeconds: near.walkSeconds,
+          departures: due(snapshot, { stopId: near.stopId, routePrefix: to, limit: ONWARD_LIMIT }),
+        })),
+        usePlanned: includeScheduled,
+      });
+    },
     lines: (routeId, snapshot) =>
       routeLines({
         routeId,

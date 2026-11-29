@@ -5,6 +5,7 @@ import type {
   FeedSourceName,
   Health,
   RouteDetail,
+  StopConnections,
   StopDepartures,
   StopsPage,
   Summary,
@@ -15,7 +16,12 @@ import type { StopBoard } from '../departures/index.ts';
 import { routeDetail, selectServices, summariseModes } from '../delays/index.ts';
 import type { Store } from '../store/index.ts';
 import { parseAskBody } from './ask-body.ts';
-import { parseDelaysQuery, parseDeparturesQuery, parseStopsQuery } from './query.ts';
+import {
+  parseConnectionsQuery,
+  parseDelaysQuery,
+  parseDeparturesQuery,
+  parseStopsQuery,
+} from './query.ts';
 
 export interface AppOptions {
   store: Store;
@@ -155,6 +161,34 @@ export function createApp({ store, feedSource, assistant, stops }: AppOptions): 
       stop,
       feedTimestamp: snapshot.feedTimestamp,
       departures: stops.departures(stop.stopId, snapshot, { routePrefix: parsed.text }),
+    };
+    response.json(body);
+  });
+
+  app.get('/api/stops/:stopId/connections', (request, response) => {
+    const parsed = parseConnectionsQuery(request.query);
+    if (!parsed.ok) {
+      sendError(response, 400, parsed.error);
+      return;
+    }
+    if (stops === null) {
+      sendError(response, 503, NO_TIMETABLE);
+      return;
+    }
+    const stop = stops.stop(request.params.stopId);
+    if (stop === undefined) {
+      sendError(response, 404, 'no stop with this id');
+      return;
+    }
+    const snapshot = store.get();
+    if (snapshot === null) {
+      sendError(response, 503, NO_DATA);
+      return;
+    }
+    const body: StopConnections = {
+      stop,
+      feedTimestamp: snapshot.feedTimestamp,
+      connections: stops.connections(stop.stopId, snapshot, { from: parsed.from, to: parsed.to }),
     };
     response.json(body);
   });

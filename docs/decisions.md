@@ -2,6 +2,18 @@
 
 Newest first. Each entry says what was chosen and why.
 
+## 2026-11-30: a change is checked at one stop, not planned as a journey
+
+A rider on a late bus wants to know one thing: will I still make my change. The stop view answers that for two routes the rider names. It is not a journey planner. It does not pick the stop or the routes, and it does not look past the one change. AT's planner does that, and doing it again would be a large piece of work with nothing new in it.
+
+The answer has two parts. One is the first onward service that can be caught and the time to spare. The other is the service the timetable meant the rider to catch, when a delay or a cancellation has taken it away. The second part is the reason to build this: a list of times does not show that a change which works on paper is gone.
+
+The rider can board at any stop within 200 metres, because a change is often across the road or from a platform to a bus stop. The distance is a straight line and the walk is taken at 1.2 metres a second. Both are guesses. A station with stairs or a wide road takes longer, so the page says which stop and how long the walk is, and marks under two minutes to spare as tight.
+
+Not checked: whether the walk times match the real ones at any station.
+
+The assistant has no tool for this yet.
+
 ## 2026-11-30: a route is drawn as a line, not on a map
 
 The route view shows where each running service is, on a straight line of stops for each direction. A map would show the same services, but what a rider or an operator wants from one route is the spacing: two buses together, then a long empty stretch. A line shows that at a glance, needs no map tiles or map library, and works on a narrow screen.

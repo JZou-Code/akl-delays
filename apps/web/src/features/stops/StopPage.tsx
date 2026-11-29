@@ -4,6 +4,7 @@ import { Link, useParams, useSearchParams } from 'react-router';
 import { isNotFound } from '../../api/index.ts';
 import { LoadNotice, SearchBox } from '../../components/index.ts';
 import { useNow, type Polling } from '../../hooks/index.ts';
+import { ChangeSection } from './ChangeSection.tsx';
 import { DepartureTable } from './DepartureTable.tsx';
 import { STOPS_PATH } from './paths.ts';
 import { useDepartures } from './useDepartures.ts';
@@ -41,13 +42,27 @@ export function StopPage(): ReactElement {
   const { stopId = '' } = useParams();
   const [search, setSearch] = useSearchParams();
   const route = search.get('route') ?? '';
+  const from = search.get('from') ?? '';
+  const to = search.get('to') ?? '';
   const polling = useDepartures(stopId, route);
-  const onRoute = useCallback(
-    (next: string) => {
-      setSearch(next === '' ? {} : { route: next }, { replace: true });
+  // Each box writes its own part of the URL and leaves the others as they are.
+  const setPart = useCallback(
+    (key: string, text: string) => {
+      setSearch(
+        (current) => {
+          const next = new URLSearchParams(current);
+          if (text === '') next.delete(key);
+          else next.set(key, text);
+          return next;
+        },
+        { replace: true },
+      );
     },
     [setSearch],
   );
+  const onRoute = useCallback((text: string) => setPart('route', text), [setPart]);
+  const onFrom = useCallback((text: string) => setPart('from', text), [setPart]);
+  const onTo = useCallback((text: string) => setPart('to', text), [setPart]);
   const stop = polling.data?.stop;
 
   if (isNotFound(polling.error)) {
@@ -76,6 +91,9 @@ export function StopPage(): ReactElement {
         <SearchBox label="Route" name="route" value={route} onChange={onRoute} />
       </form>
       <Body polling={polling} route={route} />
+      {stop !== undefined && (
+        <ChangeSection stopId={stopId} from={from} to={to} onFrom={onFrom} onTo={onTo} />
+      )}
       <p>
         <Link to={STOPS_PATH}>Find another stop</Link>
       </p>

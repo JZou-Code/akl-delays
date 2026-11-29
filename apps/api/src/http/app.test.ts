@@ -341,6 +341,7 @@ describe('GET /api/routes/:routeId', () => {
         search: () => [],
         stop: () => undefined,
         departures: () => [],
+        connections: () => [],
         lines: (routeId) => {
           asked.push(routeId);
           return [line];
@@ -542,6 +543,7 @@ describe('stop routes', () => {
 
   function setup(snapshot: Snapshot | null = snapshotOf()) {
     const asked: { stopId: string; routePrefix: string | undefined }[] = [];
+    const changes: { stopId: string; from: string; to: string }[] = [];
     const stops: StopBoard = {
       search: (text) => (text === 'albany' ? [albany] : []),
       stop: (stopId) => (stopId === albany.stopId ? albany : undefined),
@@ -549,10 +551,14 @@ describe('stop routes', () => {
         asked.push({ stopId, routePrefix: query?.routePrefix });
         return [departure];
       },
+      connections: (stopId, _snapshot, query) => {
+        changes.push({ stopId, ...query });
+        return [{ arrival: departure, onward: [] }];
+      },
       lines: () => [],
     };
     const app = createApp({ store: storeWith(snapshot), feedSource: 'at', assistant: null, stops });
-    return { app, asked };
+    return { app, asked, changes };
   }
 
   it('reports the timetable on health', async () => {
@@ -622,7 +628,37 @@ describe('stop routes', () => {
     expect(response.status).toBe(503);
   });
 
-  it('answers 503 on both routes when no timetable is loaded', async () => {
+  it('gives the connections at a stop for the two routes, trimmed', async () => {
+    const { app, changes } = setup();
+
+    const response = await request(app).get('/api/stops/4227-x/connections?from=%20NX1&to=83');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      stop: albany,
+      feedTimestamp: '2026-11-19T19:00:00.000Z',
+      connections: [{ arrival: departure, onward: [] }],
+    });
+    expect(changes).toEqual([{ stopId: '4227-x', from: 'NX1', to: '83' }]);
+  });
+
+  it.each(['', '?from=NX1', '?to=83', '?from=%20&to=83', `?from=NX1&to=${'x'.repeat(51)}`])(
+    'answers 400 for connections asked with %s',
+    async (query) => {
+      const response = await request(setup().app).get(`/api/stops/4227-x/connections${query}`);
+
+      expect(response.status).toBe(400);
+    },
+  );
+
+  it('answers 404 for connections at a stop it does not know, and 503 before the first poll', async () => {
+    const path = '/connections?from=NX1&to=83';
+
+    expect((await request(setup().app).get(`/api/stops/nope${path}`)).status).toBe(404);
+    expect((await request(setup(null).app).get(`/api/stops/4227-x${path}`)).status).toBe(503);
+  });
+
+  it('answers 503 on the stop routes when no timetable is loaded', async () => {
     const app = createApp({
       store: storeWith(snapshotOf()),
       feedSource: 'at',
@@ -630,7 +666,11 @@ describe('stop routes', () => {
       stops: null,
     });
 
-    for (const path of ['/api/stops?q=albany', '/api/stops/4227-x/departures']) {
+    for (const path of [
+      '/api/stops?q=albany',
+      '/api/stops/4227-x/departures',
+      '/api/stops/4227-x/connections?from=NX1&to=83',
+    ]) {
       const response = await request(app).get(path);
       expect(response.status).toBe(503);
       expect(response.body).toEqual({ error: 'the timetable is not loaded' });

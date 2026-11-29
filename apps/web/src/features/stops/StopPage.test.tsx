@@ -84,6 +84,59 @@ describe('StopPage', () => {
     });
   });
 
+  it('asks for the connections when the URL names both routes, and shows them', async () => {
+    const connections = {
+      stop: body.stop,
+      feedTimestamp: body.feedTimestamp,
+      connections: [{ arrival: body.departures[0], onward: [] }],
+    };
+    const fetch = vi.fn<Fetch>((path) =>
+      Promise.resolve(
+        Response.json(
+          typeof path === 'string' && path.includes('/connections') ? connections : body,
+        ),
+      ),
+    );
+
+    renderPage('/stops/4227-x?from=NX1&to=83', fetch);
+
+    expect(
+      await screen.findByRole('heading', { name: /NX1 to Hibiscus Coast Station/ }),
+    ).toBeVisible();
+    expect(screen.getByRole('searchbox', { name: 'Arriving on' })).toHaveValue('NX1');
+    expect(screen.getByRole('searchbox', { name: 'Changing to' })).toHaveValue('83');
+    expect(fetch.mock.calls.map(([path]) => path)).toContain(
+      '/api/stops/4227-x/connections?from=NX1&to=83',
+    );
+  });
+
+  it('does not ask for connections until both routes are named', async () => {
+    const fetch = answering(Response.json(body));
+
+    renderPage('/stops/4227-x?from=NX1', fetch);
+
+    await screen.findByRole('heading', { name: 'Changing here?' });
+    expect(fetch.mock.calls.map(([path]) => path)).toEqual(['/api/stops/4227-x/departures']);
+  });
+
+  it('keeps the two routes of a change when the route filter is typed', async () => {
+    const fetch = answering(Response.json({ ...body, connections: [] }));
+    renderPage('/stops/4227-x?from=NX1&to=83', fetch);
+    await screen.findByRole('link', { name: 'NX1' });
+
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Route' }), {
+      target: { value: '9' },
+    });
+
+    await waitFor(() => {
+      expect(fetch.mock.calls.map(([path]) => path)).toContain(
+        '/api/stops/4227-x/departures?route=9',
+      );
+    });
+    expect(screen.getByRole('searchbox', { name: 'Arriving on' })).toHaveValue('NX1');
+    expect(screen.getByRole('searchbox', { name: 'Changing to' })).toHaveValue('83');
+  });
+
   it('says so when nothing is due', async () => {
     renderPage('/stops/4227-x', answering(Response.json({ ...body, departures: [] })));
 

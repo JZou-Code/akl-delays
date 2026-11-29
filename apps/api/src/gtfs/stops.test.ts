@@ -15,14 +15,31 @@ describe('parseStops', () => {
     );
 
     expect([...stops.values()]).toEqual([
-      { stopId: 's1', name: 'Britomart Train Station', code: '1001' },
-      { stopId: 's2', name: 'Queen St, near Wellesley St', code: '1002' },
+      { stopId: 's1', name: 'Britomart Train Station', code: '1001', lat: -36.84, lon: 174.76 },
+      {
+        stopId: 's2',
+        name: 'Queen St, near Wellesley St',
+        code: '1002',
+        lat: -36.85,
+        lon: 174.76,
+      },
     ]);
   });
 
   it('gives a null name when stop_name is empty or missing', () => {
     expect(parseStops([header, 's1,1001,,-36.84,174.76'].join('\n')).get('s1')?.name).toBeNull();
     expect(parseStops(['stop_id', 's1'].join('\n')).get('s1')?.name).toBeNull();
+  });
+
+  it('gives no place when the file has none or it is not a number', () => {
+    expect(parseStops(['stop_id', 's1'].join('\n')).get('s1')).toMatchObject({
+      lat: null,
+      lon: null,
+    });
+    expect(parseStops([header, 's1,1001,Somewhere,,x'].join('\n')).get('s1')).toMatchObject({
+      lat: null,
+      lon: null,
+    });
   });
 
   it('rejects an empty stop_id', () => {

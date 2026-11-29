@@ -2,6 +2,7 @@ export {
   ApiRequestError,
   ask,
   failureReason,
+  getConnections,
   getDelays,
   getDepartures,
   getHealth,

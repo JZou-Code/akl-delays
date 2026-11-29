@@ -4,15 +4,16 @@ import {
   ApiRequestError,
   ask,
   failureReason,
+  getConnections,
   getDelays,
+  getDepartures,
   getHealth,
   getRoute,
   getSummary,
   isNoDataYet,
   isNotFound,
-  type Fetch,
-  getDepartures,
   searchStops,
+  type Fetch,
 } from './client.ts';
 
 function answering(body: unknown, status = 200) {
@@ -266,6 +267,20 @@ describe('searchStops', () => {
 
     expect(await searchStops('albany station', { fetch })).toEqual(page);
     expect(calledPath(fetch)).toBe('/api/stops?q=albany+station');
+  });
+});
+
+describe('getConnections', () => {
+  it('asks for the connections at the stop between the two routes', async () => {
+    const body = {
+      stop: { stopId: '4227-x', code: '4227', name: 'Stop C Albany Bus Station' },
+      feedTimestamp: '2026-11-19T19:00:00.000Z',
+      connections: [],
+    };
+    const fetch = answering(body);
+
+    expect(await getConnections('a/b', 'NX 1', '83', { fetch })).toEqual(body);
+    expect(calledPath(fetch)).toBe('/api/stops/a%2Fb/connections?from=NX+1&to=83');
   });
 });
 

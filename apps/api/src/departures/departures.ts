@@ -27,6 +27,8 @@ export interface DeparturesInput {
   routePrefix?: string | undefined;
   // False for a recording: its clock is moved to now, so the timetable's own times do not fit it.
   includeScheduled: boolean;
+  // True lists the services a rider can get off at the stop, not the ones a rider can board.
+  arriving?: boolean;
   windowMinutes?: number;
   limit?: number;
 }
@@ -113,10 +115,10 @@ export function departuresAt(input: DeparturesInput): Departure[] {
       headsign: trip.headsign,
     };
 
-    // A trip that ends at this stop is an arrival. Nobody can board it.
-    const lastIndex = trip.stopIds.length - 1;
+    // Nobody can board a trip at its last stop, and nobody can get off one at its first.
+    const skipped = input.arriving === true ? 0 : trip.stopIds.length - 1;
     trip.stopIds.forEach((id, index) => {
-      if (id !== stopId || index === lastIndex) return;
+      if (id !== stopId || index === skipped) return;
 
       const position = positions.get(trip.tripId);
       const reached = position === undefined ? -1 : trip.sequences.indexOf(position.stopSequence);

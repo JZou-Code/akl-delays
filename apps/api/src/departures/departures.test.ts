@@ -266,6 +266,21 @@ describe('departuresAt with live data', () => {
   });
 });
 
+describe('departuresAt for a rider getting off', () => {
+  it('lists a trip that ends at the stop and leaves out one that starts there', () => {
+    // Stop z is the last stop of every 70 trip. Stop c is the first stop of the NX1.
+    expect(departures({ stopId: 'z', arriving: true }).map((d) => d.tripId)).toEqual([
+      'overnight',
+      'early',
+      'later',
+    ]);
+    expect(departures({ stopId: 'c', arriving: true }).map((d) => d.tripId)).toEqual([
+      'early',
+      'later',
+    ]);
+  });
+});
+
 describe('departuresAt gaps', () => {
   // Route 70 calls at stop c at 8:10 and 8:40.
   function gaps(overrides: Partial<DeparturesInput> = {}) {
