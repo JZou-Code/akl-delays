@@ -326,7 +326,32 @@ describe('GET /api/routes/:routeId', () => {
       routeName: 'NX1',
       mode: 'bus',
       services: [onRoute('nx1-b', 'NX1-901', 240), onRoute('nx1-a', 'NX1-901', 30)],
+      lines: [],
     });
+  });
+
+  it('adds the lines of the route when a timetable is loaded', async () => {
+    const line = { headsign: 'Albany to Britomart', stops: [], services: [] };
+    const asked: string[] = [];
+    const withLines = createApp({
+      store: storeWith(snapshotOf(services)),
+      feedSource: 'fixture',
+      assistant: null,
+      stops: {
+        search: () => [],
+        stop: () => undefined,
+        departures: () => [],
+        lines: (routeId) => {
+          asked.push(routeId);
+          return [line];
+        },
+      },
+    });
+
+    const response = await request(withLines).get('/api/routes/NX1-901');
+
+    expect(asked).toEqual(['NX1-901']);
+    expect(response.body).toMatchObject({ routeId: 'NX1-901', lines: [line] });
   });
 
   it('answers 404 for a route with no running service', async () => {
@@ -524,6 +549,7 @@ describe('stop routes', () => {
         asked.push({ stopId, routePrefix: query?.routePrefix });
         return [departure];
       },
+      lines: () => [],
     };
     const app = createApp({ store: storeWith(snapshot), feedSource: 'at', assistant: null, stops });
     return { app, asked };

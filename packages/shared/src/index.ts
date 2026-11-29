@@ -52,11 +52,35 @@ export interface DelaysPage {
   services: ServiceDelay[];
 }
 
+export interface LineStop {
+  stopId: string;
+  name: string | null;
+  // Timetable minutes from the first stop of the line.
+  minutes: number;
+}
+
+export interface LineService {
+  tripId: string;
+  // The place in the line's stops of the stop the service last reported at.
+  stopIndex: number;
+  delaySeconds: number | null;
+  status: DelayStatus;
+}
+
+// The stops of a route in one direction, with the services running on it now, furthest along first.
+export interface RouteLine {
+  headsign: string | null;
+  stops: LineStop[];
+  services: LineService[];
+}
+
 export interface RouteDetail {
   routeId: string;
   routeName: string | null;
   mode: Mode | null;
   services: ServiceDelay[];
+  // Empty when no timetable is loaded, and when no running service says where it is.
+  lines: RouteLine[];
 }
 
 export interface Health {

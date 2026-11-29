@@ -268,6 +268,7 @@ describe('toSnapshot', () => {
               routeId: 'NX1-901',
               serviceId: 'Daily',
               headsign: null,
+              directionId: null,
               stopIds: ['a', 'b', 'c'],
               sequences: [1, 2, 3],
               seconds: [0, 60, 120],

@@ -2,6 +2,18 @@
 
 Newest first. Each entry says what was chosen and why.
 
+## 2026-11-30: a route is drawn as a line, not on a map
+
+The route view shows where each running service is, on a straight line of stops for each direction. A map would show the same services, but what a rider or an operator wants from one route is the spacing: two buses together, then a long empty stretch. A line shows that at a glance, needs no map tiles or map library, and works on a narrow screen.
+
+Stops are spaced by the timetable's minutes, not evenly and not by distance. Bunching is about time. Two buses three stops apart in the city centre can be a minute apart, and the line shows them close.
+
+A dot sits at the last stop the service reported at. The feed gives nothing finer, and it is read once a minute, so a dot can be a stop or two behind the bus. The page says what a dot is.
+
+Trips are grouped by `direction_id`, not by headsign. NX1 has five headsigns for two directions, and grouping by headsign drew five lines. The line is the longest trip running that way. A trip on a branch that the longest trip does not serve is left off the line and stays in the table.
+
+Checked on the live feed at 9:40 am on 30 November 2026: 533 of 544 running services across 174 routes were placed on a line. The other 11 were school buses whose trips the timetable does not hold.
+
 ## 2026-11-30: the stop list says when a gap is far from the timetable's
 
 AT's app lists each service with its time. It does not say that two buses of one route are about to arrive together, or that the next one is 25 minutes behind them when the timetable has 8. A rider waiting for one route cares about that more than about any single delay.

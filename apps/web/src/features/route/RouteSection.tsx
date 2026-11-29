@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { isNotFound } from '../../api/index.ts';
 import { LoadNotice, modeLabel } from '../../components/index.ts';
 import type { Polling } from '../../hooks/index.ts';
+import { RouteLines } from './RouteLines.tsx';
 import { RouteServices } from './RouteServices.tsx';
 
 export interface RouteSectionProps {
@@ -44,6 +45,7 @@ export function RouteSection({ routeId, route }: RouteSectionProps): ReactElemen
     <section className="route">
       <h2>Route {data.routeName ?? data.routeId}</h2>
       <p>{runningText(data)}</p>
+      <RouteLines lines={data.lines} />
       <RouteServices services={data.services} />
     </section>
   );

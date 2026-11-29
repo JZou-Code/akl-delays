@@ -107,11 +107,13 @@ export function createApp({ store, feedSource, assistant, stops }: AppOptions): 
       sendError(response, 503, NO_DATA);
       return;
     }
-    const body: RouteDetail | null = routeDetail(snapshot.services, request.params.routeId);
-    if (body === null) {
+    const { routeId } = request.params;
+    const detail = routeDetail(snapshot.services, routeId);
+    if (detail === null) {
       sendError(response, 404, 'no running services on this route');
       return;
     }
+    const body: RouteDetail = { ...detail, lines: stops?.lines(routeId, snapshot) ?? [] };
     response.json(body);
   });
 

@@ -83,7 +83,7 @@ The design is in [plan-ask.md](plan-ask.md).
 
 - [x] `delays`, `poller`: leave trips that have reached their last stop out of the snapshot
 - [x] `departures`, `web/features/stops`: the real gap between services of one route at a stop, next to the scheduled gap
-- [ ] A route as a line of stops with each running service on it
+- [x] `departures`, `web/features/route`: a route as a line of stops for each direction, with each running service on it
 - [ ] Whether a change between two services at a stop can be made
 
 ## Later

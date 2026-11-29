@@ -1,10 +1,13 @@
 import type { RouteDetail, ServiceDelay } from '@akl-delays/shared';
+
+// The lines come from the timetable, which this module does not read.
+export type RouteServices = Omit<RouteDetail, 'lines'>;
 import { selectServices } from './select.ts';
 
 export function routeDetail(
   services: readonly ServiceDelay[],
   routeId: string,
-): RouteDetail | null {
+): RouteServices | null {
   const onRoute = selectServices(
     services.filter((service) => service.routeId === routeId),
   ).services;

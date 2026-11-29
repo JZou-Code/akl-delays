@@ -1,5 +1,6 @@
 export { bannerState } from './banner-state.ts';
 export type { BannerState } from './banner-state.ts';
+export { destination } from './destination.ts';
 export {
   formatAge,
   formatClock,

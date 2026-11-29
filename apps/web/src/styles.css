@@ -552,6 +552,111 @@ input[type='search'],
   white-space: nowrap;
 }
 
+/* A route as a line. --at is how far along a stop is, --level lifts a service that shares its stop. */
+.lines {
+  margin: 1rem 0 1.5rem;
+}
+
+.line {
+  margin: 0 0 1.25rem;
+}
+
+.line figcaption {
+  font-weight: 600;
+}
+
+.line-length {
+  margin-left: 0.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.line-track {
+  position: relative;
+  height: calc(1.75rem + var(--level) * 0.875rem);
+  margin: 0.25rem 0.5rem 0;
+  border-bottom: 2px solid var(--control-border);
+}
+
+.line-tick {
+  position: absolute;
+  bottom: 0;
+  left: var(--at);
+  width: 1px;
+  height: 0.375rem;
+  background: var(--control-border);
+}
+
+.line-dot {
+  position: absolute;
+  bottom: calc(0.5rem + var(--level) * 0.875rem);
+  left: var(--at);
+  width: 0.875rem;
+  height: 0.875rem;
+  margin-left: -0.4375rem;
+  border: 2px solid var(--surface);
+  border-radius: 50%;
+  background: light-dark(#6b7280, #9aa3af);
+}
+
+.line-dot[data-status='early'] {
+  background: light-dark(#2563eb, #7aa7f7);
+}
+
+.line-dot[data-status='on_time'] {
+  background: light-dark(#15803d, #5fc98a);
+}
+
+.line-dot[data-status='late'] {
+  background: light-dark(#d97706, #e9b04a);
+}
+
+.line-dot[data-status='very_late'] {
+  background: light-dark(#dc2626, #f08080);
+}
+
+.line-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.line-ends span:last-child {
+  text-align: right;
+}
+
+.line-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.line-key li {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.line-key .line-dot {
+  position: static;
+  margin: 0;
+}
+
+.line-note {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
 /* A gap far from the timetable's is the one thing on a row a rider would not work out alone, so it is marked. */
 .departures .gap {
   margin-top: 0.25rem;

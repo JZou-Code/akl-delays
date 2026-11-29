@@ -24,6 +24,7 @@ const detail: RouteDetail = {
   routeName: 'NX1',
   mode: 'bus',
   services: [service, { ...service, tripId: 'nx1-0730-1' }],
+  lines: [],
 };
 
 function renderSection(state: Partial<Polling<RouteDetail>>) {

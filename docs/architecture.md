@@ -28,7 +28,7 @@ Each folder under `apps/api/src` has an `index.ts`. Imports between modules go t
 | `feed` | `FeedSource` interface, the AT HTTP source, the fixture source, the feed schema, parsing into `TripDelay`, dropping stale trips | `config` types only |
 | `gtfs` | Loads `routes.txt` and `stops.txt`, answers lookups by id. Loads the timetable when the folder has `stop_times.txt`. Downloads the files from AT's GTFS zip | `shared` types |
 | `delays` | Status from seconds, join with route and stop, summary per mode, whether a trip has reached its last stop | `shared` types |
-| `departures` | Stop search, and the services due at a stop from the timetable and the snapshot | `gtfs`, `store` types |
+| `departures` | Stop search, the services due at a stop, and the line of a route, all from the timetable and the snapshot | `gtfs`, `store` types |
 | `store` | Holds the latest snapshot and says whether it is stale: no successful fetch for more than three poll intervals | `shared` types |
 | `poller` | Runs fetch, parse, join, store on a timer. Leaves out stale trips and trips at their last stop. Checks the weekly call budget | `feed`, `gtfs`, `delays`, `store` |
 | `assistant` | Answers a question in plain English from the snapshot: read-only tools, the loop that lets a Claude model call them, the hourly limit | `store`, `delays`, `departures`, the Anthropic SDK |
@@ -88,7 +88,7 @@ Types are in `packages/shared`. All times are ISO 8601 strings in UTC.
 | `GET /api/health` | `{ ok, feedSource, lastFetchedAt, assistant, timetable }` |
 | `GET /api/summary` | counts per mode and status, feed time, `stale` flag |
 | `GET /api/delays?mode=&status=&route=&stop=&q=&sort=&order=&limit=` | `{ total, services }`, worst delay first |
-| `GET /api/routes/:routeId` | one route and its running services |
+| `GET /api/routes/:routeId` | one route, its running services, and a line of stops for each direction with the services on it |
 | `GET /api/stops?q=` | `{ stops }`, at most 20, each `{ stopId, code, name }` |
 | `GET /api/stops/:stopId/departures?route=` | `{ stop, feedTimestamp, departures }`, soonest first, at most 20 |
 | `POST /api/ask` with `{ question }` | `{ answer, steps, model, usage, feedSource, feedTimestamp }` |
@@ -141,6 +141,8 @@ src/theme       the theme select and the saved choice
 Components get data through hooks. They do not call `fetch` directly. The hooks take `fetch` from a React context, so tests pass in a fake one.
 
 The page has four views: the board at `/`, one route at `/routes/:routeId`, the stop search at `/stops` and one stop at `/stops/:stopId`. Each stop name on the board links to its stop view. The stop view lists what is due there with the scheduled time, the expected time and how late each service runs, takes a route filter as `?route=`, and asks again every 30 seconds. Each route name on the board links to its route view. When the API answers 404 for a route, the route view says nothing is running on it and links back to the board.
+
+The route view draws the route as a line for each direction that has a service running. The API gives each line as the stops of the longest trip running that way, each stop with its timetable minutes from the first one, and each service with the place of the stop it last reported at. Trips of one direction share a line, found by `direction_id` in `trips.txt`. A short run is put on the line by its stop id. The page spaces the stops by those minutes, so two dots close together are two services close in time. Services at one stop are drawn one above the other. The drawing has a description in words for a screen reader, and the table under it lists the same services. `lines` is empty when no timetable is loaded.
 
 When the board is filtered by stop it says that the list shows the stop each service last reported at, and links to the stop search with the same text.
 

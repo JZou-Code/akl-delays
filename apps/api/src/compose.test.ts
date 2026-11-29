@@ -1,4 +1,4 @@
-import type { DelaysPage, StopDepartures, StopsPage } from '@akl-delays/shared';
+import type { DelaysPage, RouteDetail, StopDepartures, StopsPage } from '@akl-delays/shared';
 import { readFile } from 'node:fs/promises';
 import request from 'supertest';
 import { describe, expect, it, vi } from 'vitest';
@@ -70,6 +70,21 @@ describe('composeApi on the fixture files', () => {
     const response = await request(app).get('/api/routes/S094-217');
 
     expect(response.body).toMatchObject({ routeId: 'S094-217', routeName: 'S094', mode: 'bus' });
+  });
+
+  it('gives a route its line from the timetable, with the service at the stop it reported at', async () => {
+    const { app, poller } = await composeApi(loadConfig({}), deps());
+    await poller.start();
+
+    const response = await request(app).get('/api/routes/373-203');
+    const [line] = (response.body as RouteDetail).lines;
+
+    expect(line?.headsign).toBe('Red Hill to Papakura Shops');
+    expect(line?.stops[0]?.minutes).toBe(0);
+    expect(line?.services).toHaveLength(1);
+    const [service] = line?.services ?? [];
+    expect(line?.stops[service?.stopIndex ?? -1]?.name).toBe('Smiths Avenue');
+    expect(service).toMatchObject({ status: 'very_late', delaySeconds: 2756 });
   });
 });
 

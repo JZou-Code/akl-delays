@@ -131,6 +131,7 @@ describe('getRoute', () => {
       routeName: 'NX1',
       mode: 'bus',
       services: [service],
+      lines: [],
     };
     const fetch = answering(detail);
 

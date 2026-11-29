@@ -33,6 +33,7 @@ const detail: RouteDetail = {
       updatedAt: '2026-11-19T18:59:48.000Z',
     },
   ],
+  lines: [],
 };
 
 function fetchAnswering(route: Response, summaryBody: Summary = summary) {

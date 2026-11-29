@@ -1,7 +1,8 @@
-import type { Departure, StopSummary } from '@akl-delays/shared';
+import type { Departure, RouteLine, StopSummary } from '@akl-delays/shared';
 import type { Gtfs } from '../gtfs/index.ts';
 import type { Snapshot } from '../store/index.ts';
 import { departuresAt } from './departures.ts';
+import { routeLines } from './route-lines.ts';
 import { searchStops } from './stops.ts';
 
 export interface StopBoardOptions {
@@ -16,12 +17,13 @@ export interface DeparturesQuery {
   limit?: number | undefined;
 }
 
-// Stop search and departures over one loaded timetable.
+// Stop search, departures and route lines over one loaded timetable.
 export interface StopBoard {
   search(text: string, limit?: number): StopSummary[];
   // undefined for a stop that no trip in the timetable calls at.
   stop(stopId: string): StopSummary | undefined;
   departures(stopId: string, snapshot: Snapshot, query?: DeparturesQuery): Departure[];
+  lines(routeId: string, snapshot: Snapshot): RouteLine[];
 }
 
 // null when the GTFS folder has no timetable.
@@ -55,6 +57,14 @@ export function createStopBoard({
         includeScheduled,
         routePrefix: query.routePrefix,
         ...(query.limit === undefined ? {} : { limit: query.limit }),
+      }),
+    lines: (routeId, snapshot) =>
+      routeLines({
+        routeId,
+        timetable,
+        services: snapshot.services,
+        positions: snapshot.positions,
+        stopName: (stopId) => gtfs.stop(stopId)?.name ?? null,
       }),
   };
 }

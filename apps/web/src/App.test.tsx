@@ -32,6 +32,7 @@ const detail: RouteDetail = {
   routeName: 'NX1',
   mode: 'bus',
   services: [service],
+  lines: [],
 };
 
 function answer(input: Parameters<Fetch>[0]): unknown {

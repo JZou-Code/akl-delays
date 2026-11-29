@@ -8,6 +8,8 @@ export interface TimetableTrip {
   routeId: string;
   serviceId: string;
   headsign: string | null;
+  // 0 or 1 in AT's files. Trips of a route that run the same way share it. null when the file has no such column.
+  directionId: string | null;
   stopIds: string[];
   sequences: number[];
   // Seconds after the start of the service day. They pass 86400 on a trip that runs past midnight.
@@ -33,6 +35,7 @@ const tripRowSchema = z.object({
   route_id: z.string({ error: 'route_id is missing' }).min(1, 'route_id is empty'),
   service_id: z.string({ error: 'service_id is missing' }).min(1, 'service_id is empty'),
   trip_headsign: z.string().optional(),
+  direction_id: z.string().optional(),
 });
 
 const DAY_COLUMNS = [
@@ -160,6 +163,7 @@ export function parseTimetable(texts: TimetableTexts): Timetable {
         routeId: row.route_id,
         serviceId: row.service_id,
         headsign: row.trip_headsign || null,
+        directionId: row.direction_id || null,
         stopIds: [],
         sequences: [],
         seconds: [],

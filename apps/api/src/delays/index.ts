@@ -3,6 +3,7 @@ export type { LastSequence, TripProgress } from './finished.ts';
 export { toServiceDelay } from './join.ts';
 export type { Lookups, TripInput } from './join.ts';
 export { routeDetail } from './route.ts';
+export type { RouteServices } from './route.ts';
 export { selectServices } from './select.ts';
 export type { ServiceQuery } from './select.ts';
 export { delayStatus } from './status.ts';

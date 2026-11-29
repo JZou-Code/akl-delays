@@ -8,9 +8,9 @@ const STOP_TIMES_HEADER =
 function texts(overrides: Partial<TimetableTexts> = {}): TimetableTexts {
   return {
     trips: [
-      'route_id,service_id,trip_id,trip_headsign',
-      '70-1,Weekday-1,t1,Botany to Britomart',
-      '70-1,Weekend-1,t2,',
+      'route_id,service_id,trip_id,trip_headsign,direction_id',
+      '70-1,Weekday-1,t1,Botany to Britomart,1',
+      '70-1,Weekend-1,t2,,',
     ].join('\n'),
     calendar: [
       'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date',
@@ -37,6 +37,7 @@ describe('parseTimetable', () => {
       routeId: '70-1',
       serviceId: 'Weekday-1',
       headsign: 'Botany to Britomart',
+      directionId: '1',
       stopIds: ['s1', 's2', 's3'],
       sequences: [1, 2, 3],
       seconds: [28800, 29100, 29400],
@@ -48,6 +49,7 @@ describe('parseTimetable', () => {
 
     expect(trip?.seconds).toEqual([86100, 86700]);
     expect(trip?.headsign).toBeNull();
+    expect(trip?.directionId).toBeNull();
   });
 
   it('lists the trips that call at a stop', () => {

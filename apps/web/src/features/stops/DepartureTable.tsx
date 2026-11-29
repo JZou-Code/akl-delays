@@ -1,9 +1,14 @@
 import type { Departure } from '@akl-delays/shared';
 import type { ReactElement } from 'react';
 import { Link } from 'react-router';
-import { formatDelay, formatTime, formatWait, StatusBadge } from '../../components/index.ts';
+import {
+  destination,
+  formatDelay,
+  formatTime,
+  formatWait,
+  StatusBadge,
+} from '../../components/index.ts';
 import { routePath } from '../route/index.ts';
-import { destination } from './destination.ts';
 import { gapNote } from './gap.ts';
 
 export interface DepartureTableProps {

@@ -5,7 +5,13 @@ import { describe, expect, it, vi } from 'vitest';
 import { FetchProvider, type Fetch } from '../../api/index.ts';
 import { useRoute } from './useRoute.ts';
 
-const detail: RouteDetail = { routeId: 'NX1-901', routeName: 'NX1', mode: 'bus', services: [] };
+const detail: RouteDetail = {
+  routeId: 'NX1-901',
+  routeName: 'NX1',
+  mode: 'bus',
+  services: [],
+  lines: [],
+};
 
 describe('useRoute', () => {
   it('loads the route it is given and asks again when the route changes', async () => {
