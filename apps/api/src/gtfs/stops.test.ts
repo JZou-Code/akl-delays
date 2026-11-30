@@ -15,13 +15,21 @@ describe('parseStops', () => {
     );
 
     expect([...stops.values()]).toEqual([
-      { stopId: 's1', name: 'Britomart Train Station', code: '1001', lat: -36.84, lon: 174.76 },
+      {
+        stopId: 's1',
+        name: 'Britomart Train Station',
+        code: '1001',
+        lat: -36.84,
+        lon: 174.76,
+        parentId: null,
+      },
       {
         stopId: 's2',
         name: 'Queen St, near Wellesley St',
         code: '1002',
         lat: -36.85,
         lon: 174.76,
+        parentId: null,
       },
     ]);
   });
@@ -35,11 +43,24 @@ describe('parseStops', () => {
     expect(parseStops(['stop_id', 's1'].join('\n')).get('s1')).toMatchObject({
       lat: null,
       lon: null,
+      parentId: null,
     });
     expect(parseStops([header, 's1,1001,Somewhere,,x'].join('\n')).get('s1')).toMatchObject({
       lat: null,
       lon: null,
+      parentId: null,
     });
+  });
+
+  it('reads the station a stop is filed under, and null when there is none', () => {
+    const stops = parseStops(
+      ['stop_id,stop_name,parent_station', 's1,Stop A Panmure Station,p1', 's2,Queen St,'].join(
+        '\n',
+      ),
+    );
+
+    expect(stops.get('s1')?.parentId).toBe('p1');
+    expect(stops.get('s2')?.parentId).toBeNull();
   });
 
   it('rejects an empty stop_id', () => {

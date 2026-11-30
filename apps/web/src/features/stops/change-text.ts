@@ -1,4 +1,4 @@
-import type { OnwardService } from '@akl-delays/shared';
+import type { Connection, OnwardService } from '@akl-delays/shared';
 import { formatTime } from '../../components/index.ts';
 
 // Under two minutes to spare, a change can be lost to one red light.
@@ -24,10 +24,17 @@ export function spareNote(spareSeconds: number): SpareNote {
     : { tight: false, text };
 }
 
-export function whereText({ stop, walkSeconds }: OnwardService): string {
+export function whereText({ stop, walkSeconds, sameStation }: OnwardService): string {
   if (walkSeconds === 0) return 'from this stop';
   const minutes = Math.max(1, Math.round(walkSeconds / 60));
-  return `from ${stop.name ?? `stop ${stop.code ?? stop.stopId}`}, ${minutes} min walk`;
+  const name = stop.name ?? `stop ${stop.code ?? stop.stopId}`;
+  const place = sameStation ? name : `${name}, a stop nearby`;
+  return `from ${place}, about ${minutes} min walk`;
+}
+
+// True when any change shown means walking to another stop.
+export function hasWalk(connections: readonly Connection[]): boolean {
+  return connections.some(({ onward }) => onward.some((each) => each.walkSeconds > 0));
 }
 
 // What happened to the service the timetable has the rider change to.

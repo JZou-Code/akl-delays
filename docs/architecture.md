@@ -132,7 +132,7 @@ The page turns the gap into a sentence under the destination in three cases. Two
 `GET /api/stops/:stopId/connections` takes the start of two route names: `from`, the route the rider arrives on, and `to`, the route they change to. Both are text of 1 to 50 characters. A missing or empty one gets a 400.
 
 1. The arrivals are the services of `from` due at the stop in the next 90 minutes, at most three. They come from the same function as departures, turned round: a trip that starts at the stop is left out and a trip that ends there is kept. A cancelled one is skipped.
-2. The rider can board at the stop itself or at any stop within 200 metres in a straight line, from the places in `stops.txt`. The walk is the distance at 1.2 metres a second.
+2. The rider can board at the stop itself or at any stop within 200 metres in a straight line, from the places in `stops.txt`. The walk is the distance at 1.2 metres a second. A stop with the same `parent_station` counts at any distance and is marked `sameStation`.
 3. For each arrival, the services of `to` at those stops are grouped by route and headsign. In each group, `next` is the first service that leaves after the rider has arrived and walked over. `spareSeconds` is what is left. When one trip calls at two of the stops, the stop that leaves more time is used.
 4. `missed` is the service the timetable has the rider change to, worked out the same way from the scheduled times, when it is cancelled or now leaves before the rider gets there. A service with no live time counts at its timetable time.
 

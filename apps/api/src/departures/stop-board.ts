@@ -93,6 +93,7 @@ export function createStopBoard({
         boarding: nearbyStops(here, served).map((near) => ({
           stop: summary(near.stopId),
           walkSeconds: near.walkSeconds,
+          sameStation: near.sameStation,
           departures: due(snapshot, { stopId: near.stopId, routePrefix: to, limit: ONWARD_LIMIT }),
         })),
         usePlanned: includeScheduled,

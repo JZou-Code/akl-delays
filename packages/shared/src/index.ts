@@ -140,7 +140,10 @@ export interface OnwardService {
   headsign: string | null;
   // Where it is boarded: the stop the rider gets off at, or one a short walk away.
   stop: StopSummary;
+  // Estimated from the straight line between the two stops.
   walkSeconds: number;
+  // False when the stop is only close by and AT does not file it under the same station.
+  sameStation: boolean;
   // null when nothing listed leaves late enough to be caught.
   next: {
     tripId: string;

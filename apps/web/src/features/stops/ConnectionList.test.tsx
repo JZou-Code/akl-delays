@@ -26,6 +26,7 @@ const onward: OnwardService = {
   headsign: 'Panmure To Milford',
   stop: { stopId: 's2', code: '1002', name: 'Stop B Panmure Station' },
   walkSeconds: 70,
+  sameStation: true,
   next: {
     tripId: 'out2',
     scheduledAt: '2026-11-29T20:35:00.000Z',
@@ -55,9 +56,19 @@ describe('ConnectionList', () => {
     const item = screen.getByText('82 to Milford').closest('li');
     if (item === null) throw new Error('expected a list item');
     expect(item).toHaveTextContent(
-      `Leaves ${formatTime('2026-11-29T20:36:00.000Z')} from Stop B Panmure Station, 1 min walk.`,
+      `Leaves ${formatTime('2026-11-29T20:36:00.000Z')} from Stop B Panmure Station, about 1 min walk.`,
     );
     expect(within(item).getByText('17 min to spare')).not.toHaveClass('change-tight');
+  });
+
+  it('says the walk is an estimate only when a change needs one', () => {
+    renderList([{ arrival, onward: [onward] }]);
+    expect(screen.getByText(/Walks are estimated from the straight line/)).toBeInTheDocument();
+  });
+
+  it('leaves the walk note out when every change is at the same stop', () => {
+    renderList([{ arrival, onward: [{ ...onward, walkSeconds: 0 }] }]);
+    expect(screen.queryByText(/Walks are estimated/)).not.toBeInTheDocument();
   });
 
   it('says which planned service is missed', () => {

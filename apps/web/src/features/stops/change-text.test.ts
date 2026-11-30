@@ -1,6 +1,6 @@
 import type { OnwardService } from '@akl-delays/shared';
 import { describe, expect, it } from 'vitest';
-import { missedText, spareNote, whereText } from './change-text.ts';
+import { hasWalk, missedText, spareNote, whereText } from './change-text.ts';
 
 const onward: OnwardService = {
   routeId: '82-1',
@@ -8,6 +8,7 @@ const onward: OnwardService = {
   headsign: 'Panmure To Milford',
   stop: { stopId: 's2', code: '1002', name: 'Stop B Panmure Station' },
   walkSeconds: 70,
+  sameStation: true,
   next: null,
   missed: null,
 };
@@ -34,18 +35,18 @@ describe('whereText', () => {
   });
 
   it('names the other stop and the walk, at least one minute', () => {
-    expect(whereText(onward)).toBe('from Stop B Panmure Station, 1 min walk');
+    expect(whereText(onward)).toBe('from Stop B Panmure Station, about 1 min walk');
     expect(whereText({ ...onward, walkSeconds: 9 })).toBe(
-      'from Stop B Panmure Station, 1 min walk',
+      'from Stop B Panmure Station, about 1 min walk',
     );
     expect(whereText({ ...onward, walkSeconds: 160 })).toBe(
-      'from Stop B Panmure Station, 3 min walk',
+      'from Stop B Panmure Station, about 3 min walk',
     );
   });
 
   it('names a stop with no name by its number', () => {
     expect(whereText({ ...onward, stop: { ...onward.stop, name: null } })).toBe(
-      'from stop 1002, 1 min walk',
+      'from stop 1002, about 1 min walk',
     );
   });
 });
@@ -63,5 +64,19 @@ describe('missedText', () => {
     expect(missedText({ ...missed, cancelled: true }, 'en-NZ', 'Pacific/Auckland')).toBe(
       'The 9:15 am the timetable connects with is cancelled.',
     );
+  });
+});
+
+describe('a stop outside the station', () => {
+  it('is called a stop nearby', () => {
+    expect(whereText({ ...onward, sameStation: false })).toBe(
+      'from Stop B Panmure Station, a stop nearby, about 1 min walk',
+    );
+  });
+
+  it('counts as a walk, and the stop itself does not', () => {
+    const arrival = {} as never;
+    expect(hasWalk([{ arrival, onward: [onward] }])).toBe(true);
+    expect(hasWalk([{ arrival, onward: [{ ...onward, walkSeconds: 0 }] }])).toBe(false);
   });
 });

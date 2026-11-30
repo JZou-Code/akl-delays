@@ -9,6 +9,8 @@ export interface Stop {
   // null when the file gives no place for the stop.
   lat: number | null;
   lon: number | null;
+  // The station AT files the stop under, such as the one that holds stops A, B and C. null for a stop on its own.
+  parentId: string | null;
 }
 
 const stopRowSchema = z.object({
@@ -17,6 +19,7 @@ const stopRowSchema = z.object({
   stop_code: z.string().optional(),
   stop_lat: z.string().optional(),
   stop_lon: z.string().optional(),
+  parent_station: z.string().optional(),
 });
 
 function degrees(text: string | undefined): number | null {
@@ -36,6 +39,7 @@ export function parseStops(text: string): Map<string, Stop> {
         code: row.stop_code || null,
         lat: degrees(row.stop_lat),
         lon: degrees(row.stop_lon),
+        parentId: row.parent_station || null,
       },
     ]),
   );

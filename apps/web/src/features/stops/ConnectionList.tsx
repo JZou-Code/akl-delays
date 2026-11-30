@@ -1,7 +1,7 @@
 import type { Connection, Departure, OnwardService } from '@akl-delays/shared';
 import type { ReactElement } from 'react';
 import { destination, formatDelay, formatTime, StatusBadge } from '../../components/index.ts';
-import { missedText, spareNote, whereText } from './change-text.ts';
+import { hasWalk, missedText, spareNote, whereText } from './change-text.ts';
 
 export interface ConnectionListProps {
   connections: readonly Connection[];
@@ -66,23 +66,31 @@ export function ConnectionList({ connections, from, to }: ConnectionListProps): 
     );
   }
   return (
-    <ol className="changes">
-      {connections.map(({ arrival, onward }) => (
-        <li key={`${arrival.tripId} ${arrival.scheduledAt}`}>
-          <Arrival arrival={arrival} />
-          {onward.length === 0 ? (
-            <p className="detail">
-              No service on a route starting with {to} leaves from here or from a stop nearby.
-            </p>
-          ) : (
-            <ul>
-              {onward.map((each) => (
-                <Onward key={`${each.routeId} ${each.headsign ?? ''}`} onward={each} />
-              ))}
-            </ul>
-          )}
-        </li>
-      ))}
-    </ol>
+    <>
+      <ol className="changes">
+        {connections.map(({ arrival, onward }) => (
+          <li key={`${arrival.tripId} ${arrival.scheduledAt}`}>
+            <Arrival arrival={arrival} />
+            {onward.length === 0 ? (
+              <p className="detail">
+                No service on a route starting with {to} leaves from here or from a stop nearby.
+              </p>
+            ) : (
+              <ul>
+                {onward.map((each) => (
+                  <Onward key={`${each.routeId} ${each.headsign ?? ''}`} onward={each} />
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ol>
+      {hasWalk(connections) && (
+        <p className="detail">
+          Walks are estimated from the straight line between stops. Allow longer for a road crossing
+          or stairs.
+        </p>
+      )}
+    </>
   );
 }

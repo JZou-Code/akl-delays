@@ -7,6 +7,7 @@ export const MAX_ONWARD = 6;
 export interface BoardingStop {
   stop: StopSummary;
   walkSeconds: number;
+  sameStation: boolean;
   departures: readonly Departure[];
 }
 
@@ -21,6 +22,7 @@ interface Option {
   departure: Departure;
   stop: StopSummary;
   walkSeconds: number;
+  sameStation: boolean;
 }
 
 function seconds(iso: string): number {
@@ -73,6 +75,7 @@ function onwardFor(arrival: Departure, options: readonly Option[], usePlanned: b
     headsign: shown.departure.headsign,
     stop: shown.stop,
     walkSeconds: shown.walkSeconds,
+    sameStation: shown.sameStation,
     next:
       next === undefined
         ? null
@@ -96,8 +99,9 @@ function onwardFor(arrival: Departure, options: readonly Option[], usePlanned: b
 
 // For each arriving service, the first service of each onward route and destination that can be caught.
 export function connectionsFor(input: ConnectionsInput): Connection[] {
-  const options: Option[] = input.boarding.flatMap(({ stop, walkSeconds, departures }) =>
-    departures.map((departure) => ({ departure, stop, walkSeconds })),
+  const options: Option[] = input.boarding.flatMap(
+    ({ stop, walkSeconds, sameStation, departures }) =>
+      departures.map((departure) => ({ departure, stop, walkSeconds, sameStation })),
   );
   return input.arrivals
     .filter((arrival) => arrival.status !== 'cancelled')

@@ -31,7 +31,7 @@ describe('loadGtfs', () => {
 
     expect(gtfs.timetable).toBeNull();
     expect(gtfs.stops()).toEqual([
-      { stopId: 's1', name: 'Britomart', code: null, lat: null, lon: null },
+      { stopId: 's1', name: 'Britomart', code: null, lat: null, lon: null, parentId: null },
     ]);
     expect(gtfs.route('r1')).toEqual({ routeId: 'r1', name: 'NX1', mode: 'bus' });
     expect(gtfs.stop('s1')).toEqual({
@@ -40,6 +40,7 @@ describe('loadGtfs', () => {
       code: null,
       lat: null,
       lon: null,
+      parentId: null,
     });
     expect(gtfs.route('r2')).toBeUndefined();
     expect(gtfs.stop('s2')).toBeUndefined();

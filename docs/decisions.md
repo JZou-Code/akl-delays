@@ -10,6 +10,8 @@ The answer has two parts. One is the first onward service that can be caught and
 
 The rider can board at any stop within 200 metres, because a change is often across the road or from a platform to a bus stop. The distance is a straight line and the walk is taken at 1.2 metres a second. Both are guesses. A station with stairs or a wide road takes longer, so the page says which stop and how long the walk is, and marks under two minutes to spare as tight.
 
+Which stops belong together is not all a guess. `stops.txt` files 391 of about 7,000 stops under 148 stations in `parent_station`, such as stops A, B and C at Panmure Station. A stop of the same station counts at any distance, because AT says the two are one place to change. Four stations are wider than 200 metres and the widest is 465. A stop that is only close by is still listed, and the page calls it a stop nearby. The train platforms at Panmure are filed under a different station from the bus stops beside them, so they show as nearby, which is fair: that change has stairs. The walk is a guess in both cases, and the page says under the list that it comes from a straight line. A walking route from a map service would be closer, but it would add an outside service or a street network to load, and it still would not know about stairs or a red light. AT's files here have no `transfers.txt` or `pathways.txt`.
+
 Not checked: whether the walk times match the real ones at any station.
 
 The assistant has no tool for this yet.

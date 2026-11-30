@@ -29,7 +29,7 @@ function service(tripId: string, scheduled: number, lateMinutes: number | null =
 }
 
 function boarding(departures: Departure[], stop = HERE, walkSeconds = 0): BoardingStop {
-  return { stop, walkSeconds, departures };
+  return { stop, walkSeconds, sameStation: walkSeconds === 0, departures };
 }
 
 function onward(arrivals: Departure[], stops: BoardingStop[], usePlanned = true) {
@@ -99,7 +99,7 @@ describe('connectionsFor', () => {
       [boarding([service('out1', 12), service('out2', 20)], ACROSS, 180)],
     );
 
-    expect(found).toMatchObject({ stop: ACROSS, walkSeconds: 180 });
+    expect(found).toMatchObject({ stop: ACROSS, walkSeconds: 180, sameStation: false });
     expect(found?.next).toMatchObject({ tripId: 'out2', spareSeconds: 420 });
   });
 
