@@ -89,6 +89,7 @@ Types are in `packages/shared`. All times are ISO 8601 strings in UTC.
 | `GET /api/summary` | counts per mode and status, feed time, `stale` flag |
 | `GET /api/delays?mode=&status=&route=&stop=&q=&sort=&order=&limit=` | `{ total, services }`, worst delay first |
 | `GET /api/routes/:routeId` | one route, its running services, and a line of stops for each direction with the services on it |
+| `GET /api/waits` | `{ feedTimestamp, routes }`, the average wait on each frequent route and direction next to the timetable's, largest extra wait first |
 | `GET /api/stops?q=` | `{ stops }`, at most 20, each `{ stopId, code, name }` |
 | `GET /api/stops/:stopId/departures?route=` | `{ stop, feedTimestamp, departures }`, soonest first, at most 20 |
 | `GET /api/stops/:stopId/connections?from=&to=` | `{ stop, feedTimestamp, connections }`, the next three arrivals on one route, each with the first service of another route that can be caught |
@@ -142,12 +143,24 @@ The stop view has two boxes under the departures, Arriving on and Changing to, k
 
 `q` on the stop search is text of 1 to 50 characters. Every word has to be in the stop's name or start its number. A stop that no trip calls at is left out. Both stop routes answer 503 when no timetable is loaded, and the departures route answers 404 for a stop it does not know.
 
+## Average wait on a route
+
+`GET /api/waits` gives one row for each route and direction that can be measured. `waitSeconds` is the average wait of a rider who arrives at a random moment, with the gaps between services as they are now. `scheduledWaitSeconds` is the same with the timetable's gaps. `excessSeconds` is the first less the second. None of them is what one rider waits.
+
+1. The running services in the snapshot are grouped by route and `direction_id`.
+2. The gaps are measured at the stop most of the group's trips call at. A running trip passes it at its timetable time there plus its delay now.
+3. The timetable's other trips of that direction that pass the stop between the first and the last running one are added. One the snapshot has as cancelled counts in the timetable's gaps only. Any other breaks the chain, and no gap is measured across it.
+4. For gaps `h`, the average wait is the sum of `h` squared over twice the sum of `h`.
+5. A direction is left out with fewer than two gaps, or when the timetable's gaps average more than 15 minutes.
+
+The route answers 503 with no timetable or before the first poll. With the recorded sample `routes` is empty, because the recording's trips do not sit in today's timetable. The home page lists at most five rows with a minute or more of extra wait, and shows nothing for a 503.
+
 ## Web app
 
 ```
 src/api         one function per API route, and the context that holds fetch
 src/hooks       usePolling, useNow
-src/features    summary, board, route, stops, ask
+src/features    summary, board, route, stops, waits, ask
 src/components  small shared pieces and the text formatting
 src/theme       the theme select and the saved choice
 ```

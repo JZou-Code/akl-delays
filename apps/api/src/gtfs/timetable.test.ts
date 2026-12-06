@@ -60,6 +60,14 @@ describe('parseTimetable', () => {
     expect(timetable.tripsAt('nowhere')).toEqual([]);
   });
 
+  it('lists the trips of a route', () => {
+    const timetable = parseTimetable(texts());
+    const routeId = timetable.trip('t1')?.routeId ?? '';
+
+    expect(timetable.tripsOf(routeId).map((trip) => trip.tripId)).toContain('t1');
+    expect(timetable.tripsOf('nowhere')).toEqual([]);
+  });
+
   it('puts rows that are out of order into stop order', () => {
     const stopTimes = [
       STOP_TIMES_HEADER,

@@ -13,6 +13,7 @@ import type {
   StopDepartures,
   StopsPage,
   Summary,
+  Waits,
 } from '@akl-delays/shared';
 
 export type Fetch = typeof globalThis.fetch;
@@ -116,6 +117,10 @@ export function getDelays(query: DelaysQuery, options: CallOptions): Promise<Del
 
 export function getRoute(routeId: string, options: CallOptions): Promise<RouteDetail> {
   return getJson(`/api/routes/${encodeURIComponent(routeId)}`, options);
+}
+
+export function getWaits(options: CallOptions): Promise<Waits> {
+  return getJson('/api/waits', options);
 }
 
 export function searchStops(text: string, options: CallOptions): Promise<StopsPage> {

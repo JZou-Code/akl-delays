@@ -10,6 +10,7 @@ import {
   getHealth,
   getRoute,
   getSummary,
+  getWaits,
   isNoDataYet,
   isNotFound,
   searchStops,
@@ -122,6 +123,16 @@ describe('getDelays', () => {
     await getDelays({ q: '', mode: 'bus' }, { fetch });
 
     expect(calledPath(fetch)).toBe('/api/delays?mode=bus');
+  });
+});
+
+describe('getWaits', () => {
+  it('returns the average waits', async () => {
+    const waits = { feedTimestamp: '2026-11-19T19:00:00.000Z', routes: [] };
+    const fetch = answering(waits);
+
+    expect(await getWaits({ fetch })).toEqual(waits);
+    expect(calledPath(fetch)).toBe('/api/waits');
   });
 });
 

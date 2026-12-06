@@ -85,6 +85,8 @@ The design is in [plan-ask.md](plan-ask.md).
 - [x] `departures`, `web/features/stops`: the real gap between services of one route at a stop, next to the scheduled gap
 - [x] `departures`, `web/features/route`: a route as a line of stops for each direction, with each running service on it
 - [x] `departures`, `http`, `web/features/stops`: whether a change between two routes at a stop can be made
+- [x] `departures`, `web/features/stops`: a stop of the same station counts for a change at any distance
+- [x] `departures`, `http`, `web/features/waits`: the average wait on each frequent route next to the timetable's, on the home page
 
 ## Later
 

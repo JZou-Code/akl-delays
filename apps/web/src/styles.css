@@ -141,8 +141,10 @@ a {
   background: var(--surface);
 }
 
+/* minmax(0, 1fr) keeps a wide table from stretching the column past the screen. */
 .board-layout {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }
 
@@ -799,5 +801,62 @@ input[type='search'],
 
   .services .delay {
     white-space: normal;
+  }
+
+  /* A name such as Road/Rahopara has no place to break, and on a phone it pushes the table past the screen. */
+  .services .stop {
+    overflow-wrap: anywhere;
+  }
+}
+
+.waits {
+  margin-bottom: 1rem;
+}
+
+.waits .detail {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.waits ol {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.waits li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 1rem;
+  padding: 0.375rem 0 0.375rem 0.75rem;
+  border-left: 3px solid var(--warn);
+}
+
+.waits li + li {
+  margin-top: 0.5rem;
+}
+
+.wait-route,
+.waits li .detail {
+  grid-column: 1;
+}
+
+.wait-route {
+  font-weight: 500;
+}
+
+.wait-extra {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* On the narrowest phones five columns leave the stop name no room. The mode filter still says the mode. */
+@media (max-width: 22rem) {
+  .services :is(th, td):nth-child(2) {
+    display: none;
   }
 }

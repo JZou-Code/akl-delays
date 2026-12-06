@@ -14,4 +14,6 @@ export type {
   StopBoardOptions,
 } from './stop-board.ts';
 export { DEFAULT_STOPS, searchStops } from './stops.ts';
+export { FREQUENT_GAP_SECONDS, MIN_GAPS, averageWait, routeWaits } from './waits.ts';
+export type { WaitsInput } from './waits.ts';
 export type { StopSearch } from './stops.ts';

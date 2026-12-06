@@ -9,6 +9,7 @@ import type {
   StopDepartures,
   StopsPage,
   Summary,
+  Waits,
 } from '@akl-delays/shared';
 import express, { type ErrorRequestHandler, type Express, type Response } from 'express';
 import { AskError, type AskFailure, type Assistant } from '../assistant/index.ts';
@@ -120,6 +121,23 @@ export function createApp({ store, feedSource, assistant, stops }: AppOptions): 
       return;
     }
     const body: RouteDetail = { ...detail, lines: stops?.lines(routeId, snapshot) ?? [] };
+    response.json(body);
+  });
+
+  app.get('/api/waits', (_request, response) => {
+    if (stops === null) {
+      sendError(response, 503, NO_TIMETABLE);
+      return;
+    }
+    const snapshot = store.get();
+    if (snapshot === null) {
+      sendError(response, 503, NO_DATA);
+      return;
+    }
+    const body: Waits = {
+      feedTimestamp: snapshot.feedTimestamp,
+      routes: stops.waits(snapshot),
+    };
     response.json(body);
   });
 

@@ -168,6 +168,32 @@ export interface StopConnections {
   connections: Connection[];
 }
 
+// How long a rider waits on one frequent route, in one direction.
+// Every wait here is an average over riders who turn up at a random moment. It is not what any one rider waits.
+export interface RouteWait {
+  routeId: string;
+  routeName: string | null;
+  mode: Mode | null;
+  headsign: string | null;
+  // With the gaps between services as they are now.
+  waitSeconds: number;
+  // With the gaps the timetable has between the same services.
+  scheduledWaitSeconds: number;
+  // The first less the second. Under zero when services are spread more evenly than the timetable has them.
+  excessSeconds: number;
+  longestGapSeconds: number;
+  // The running services the gaps were measured between.
+  services: number;
+  // Cancelled services inside those gaps.
+  cancelled: number;
+}
+
+export interface Waits {
+  feedTimestamp: string;
+  // Sorted by excessSeconds, largest first.
+  routes: RouteWait[];
+}
+
 export const QUESTION_MAX_LENGTH = 300;
 
 export interface AskRequest {

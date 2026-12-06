@@ -2,6 +2,22 @@
 
 Newest first. Each entry says what was chosen and why.
 
+## 2026-12-07: frequent routes are ranked by the average wait, not by how late they run
+
+A board sorted by delay answers the wrong question for a route that runs every few minutes. Nobody reads a timetable for such a route. A rider turns up and waits, so what counts is how even the gaps are. Three buses each a few minutes late show as on time or a little late, and they can still leave one gap of 18 minutes and one of 2.
+
+The home page lists the routes where riders wait longest over what the timetable gives. The figure is the average wait of a rider who turns up at a random moment. For gaps `h` between services it is the sum of `h` squared over twice the sum of `h`. A rider is more likely to arrive in a long gap, in proportion to its length, and once there waits half of it on average. That is why the gap is squared. With gaps of 2 and 18 minutes the average wait is 8.2 minutes. With two gaps of 10 it is 5. Transport for London measures its high-frequency bus routes this way and calls the difference excess wait time.
+
+The page says in words that this is an average over riders who turn up at random, and not the wait of any one rider. One rider waits anything from nothing to the whole of the longest gap.
+
+The gaps are between the running services of one route and direction as they pass one stop, the stop most of them call at. Each service is taken to keep the delay it has now, as GTFS Realtime says to read a delay. The timetable wait uses the timetable's gaps between the same services. A cancelled service has no time of its own, so the gap runs across it. A trip the timetable has between two running ones and the feed says nothing about breaks the chain: no gap is measured across it, because nobody knows where it is.
+
+Three limits were picked by eye and not measured. A direction needs two gaps, so three running services in a row. The timetable's gaps have to average 15 minutes or less, because on a route that runs less often riders do come for a set time and a random arrival is the wrong model. A route is listed only with a minute or more of extra wait.
+
+It is a figure for now, from one snapshot. With two or three gaps it moves a lot from one minute to the next, so the page also gives the longest gap and the number of services it was measured between. On Monday 7 December 2026 at 10:23 am it covered 49 directions on 30 routes and 192 of the 518 services running. 14 directions had a minute or more of extra wait, and 13 were spread more evenly than their timetable.
+
+A day's or a week's excess wait would say more about a route than one moment does. That needs history, which is still put off.
+
 ## 2026-11-30: a change is checked at one stop, not planned as a journey
 
 A rider on a late bus wants to know one thing: will I still make my change. The stop view answers that for two routes the rider names. It is not a journey planner. It does not pick the stop or the routes, and it does not look past the one change. AT's planner does that, and doing it again would be a large piece of work with nothing new in it.

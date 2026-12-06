@@ -34,7 +34,13 @@ function Search() {
 function answering(summaryBody: Summary = summary, total = 1) {
   return vi.fn<Fetch>((input) =>
     Promise.resolve(
-      Response.json(input === '/api/summary' ? summaryBody : { total, services: [service] }),
+      Response.json(
+        input === '/api/summary'
+          ? summaryBody
+          : input === '/api/waits'
+            ? { feedTimestamp: summaryBody.feedTimestamp, routes: [] }
+            : { total, services: [service] },
+      ),
     ),
   );
 }
@@ -51,7 +57,7 @@ function renderPage(url: string, fetch = answering()) {
   const delaysPaths = () =>
     fetch.mock.calls
       .map(([input]) => input)
-      .filter((input) => input !== '/api/summary' && input !== '/api/health');
+      .filter((input) => typeof input === 'string' && input.startsWith('/api/delays'));
   return { delaysPaths };
 }
 

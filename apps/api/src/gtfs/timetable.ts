@@ -19,6 +19,7 @@ export interface TimetableTrip {
 export interface Timetable {
   trip(tripId: string): TimetableTrip | undefined;
   tripsAt(stopId: string): readonly TimetableTrip[];
+  tripsOf(routeId: string): readonly TimetableTrip[];
   // The service ids that run on a date written as 20261127.
   activeServices(date: string): ReadonlySet<string>;
 }
@@ -173,8 +174,12 @@ export function parseTimetable(texts: TimetableTexts): Timetable {
   addStopTimes(texts.stopTimes, trips);
 
   const byStop = new Map<string, TimetableTrip[]>();
+  const byRoute = new Map<string, TimetableTrip[]>();
   for (const trip of trips.values()) {
     sortByStopOrder(trip);
+    const onRoute = byRoute.get(trip.routeId);
+    if (onRoute === undefined) byRoute.set(trip.routeId, [trip]);
+    else onRoute.push(trip);
     for (const stopId of new Set(trip.stopIds)) {
       const atStop = byStop.get(stopId);
       if (atStop === undefined) byStop.set(stopId, [trip]);
@@ -189,6 +194,7 @@ export function parseTimetable(texts: TimetableTexts): Timetable {
   return {
     trip: (tripId) => trips.get(tripId),
     tripsAt: (stopId) => byStop.get(stopId) ?? [],
+    tripsOf: (routeId) => byRoute.get(routeId) ?? [],
     activeServices: (date) => {
       let services = active.get(date);
       if (services === undefined) {

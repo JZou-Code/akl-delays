@@ -283,6 +283,7 @@ describe('toSnapshot', () => {
               seconds: [0, 60, 120],
             },
       tripsAt: () => [],
+      tripsOf: () => [],
       activeServices: () => new Set(),
     },
   };

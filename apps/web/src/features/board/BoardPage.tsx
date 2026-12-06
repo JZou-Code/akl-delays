@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import { bannerState, StatusBanner } from '../../components/index.ts';
 import { AskSection } from '../ask/index.ts';
 import { SummarySection, useSummary } from '../summary/index.ts';
+import { WaitsSection } from '../waits/index.ts';
 import { BoardSection } from './BoardSection.tsx';
 import { useDelays } from './useDelays.ts';
 import { sortQuery } from './sort.ts';
@@ -19,6 +20,7 @@ export function BoardPage(): ReactElement {
     <>
       <StatusBanner {...bannerState(summary, delays)} />
       <AskSection />
+      <WaitsSection />
       <div className="board-layout">
         <SummarySection summary={summary} />
         <BoardSection

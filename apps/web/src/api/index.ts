@@ -8,6 +8,7 @@ export {
   getHealth,
   getRoute,
   getSummary,
+  getWaits,
   isNoDataYet,
   isNotFound,
   searchStops,

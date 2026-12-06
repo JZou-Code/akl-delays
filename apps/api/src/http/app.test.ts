@@ -1,4 +1,11 @@
-import type { AskResponse, DelaysPage, DelayStatus, Mode, ServiceDelay } from '@akl-delays/shared';
+import type {
+  AskResponse,
+  DelaysPage,
+  DelayStatus,
+  Mode,
+  RouteWait,
+  ServiceDelay,
+} from '@akl-delays/shared';
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
 import { AskError, type AskFailure, type Assistant } from '../assistant/index.ts';
@@ -346,6 +353,7 @@ describe('GET /api/routes/:routeId', () => {
           asked.push(routeId);
           return [line];
         },
+        waits: () => [],
       },
     });
 
@@ -541,6 +549,19 @@ describe('stop routes', () => {
     cancelledInGap: 0,
   };
 
+  const wait: RouteWait = {
+    routeId: '70-205',
+    routeName: '70',
+    mode: 'bus',
+    headsign: 'Britomart To Botany',
+    waitSeconds: 492,
+    scheduledWaitSeconds: 300,
+    excessSeconds: 192,
+    longestGapSeconds: 1080,
+    services: 3,
+    cancelled: 0,
+  };
+
   function setup(snapshot: Snapshot | null = snapshotOf()) {
     const asked: { stopId: string; routePrefix: string | undefined }[] = [];
     const changes: { stopId: string; from: string; to: string }[] = [];
@@ -556,6 +577,7 @@ describe('stop routes', () => {
         return [{ arrival: departure, onward: [] }];
       },
       lines: () => [],
+      waits: () => [wait],
     };
     const app = createApp({ store: storeWith(snapshot), feedSource: 'at', assistant: null, stops });
     return { app, asked, changes };
@@ -628,6 +650,17 @@ describe('stop routes', () => {
     expect(response.status).toBe(503);
   });
 
+  it('gives the average waits with the feed time', async () => {
+    const response = await request(setup().app).get('/api/waits');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ feedTimestamp: '2026-11-19T19:00:00.000Z', routes: [wait] });
+  });
+
+  it('answers 503 for the waits before the first poll', async () => {
+    expect((await request(setup(null).app).get('/api/waits')).status).toBe(503);
+  });
+
   it('gives the connections at a stop for the two routes, trimmed', async () => {
     const { app, changes } = setup();
 
@@ -670,6 +703,7 @@ describe('stop routes', () => {
       '/api/stops?q=albany',
       '/api/stops/4227-x/departures',
       '/api/stops/4227-x/connections?from=NX1&to=83',
+      '/api/waits',
     ]) {
       const response = await request(app).get(path);
       expect(response.status).toBe(503);
