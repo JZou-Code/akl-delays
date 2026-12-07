@@ -125,7 +125,7 @@ With the recorded sample, step 4 is off. The recording's clock is moved to now, 
 
 A trip the snapshot names as finished is left out before step 1. It reached its last stop early, so the timetable would still have it at this stop.
 
-Each service also carries the gap from the service before it on the same route with the same headsign: `gapSeconds` as it is expected, `scheduledGapSeconds` as the timetable has the same two services, and `cancelledInGap`, the cancelled services the timetable has between them. A cancelled service is skipped, so the gap runs on to the next one that comes. A service with no live time counts at its timetable time. The first service of a route has no gap, because the one before it has left the list. With the recorded sample the gaps are not set, because the list has holes where the unrecorded trips would be.
+Each service also carries the gap from the service before it on the same route to the same place (the end of the headsign, without a platform number or the "Via" part): `gapSeconds` as it is expected, `scheduledGapSeconds` as the timetable has the same two services, and `cancelledInGap`, the cancelled services the timetable has between them. A cancelled service is skipped, so the gap runs on to the next one that comes. A service with no live time counts at its timetable time. The first service of a route has no gap, because the one before it has left the list. With the recorded sample the gaps are not set, because the list has holes where the unrecorded trips would be.
 
 The page turns the gap into a sentence under the destination in three cases. Two services are bunched when they are two minutes apart or less and the timetable has them five minutes apart or more. A gap is long when it is five minutes over the timetable's and at least half as long again. Any other gap with a cancelled service in it is named for that.
 
@@ -135,7 +135,7 @@ The page turns the gap into a sentence under the destination in three cases. Two
 
 1. The arrivals are the services of `from` due at the stop in the next 90 minutes, at most three. They come from the same function as departures, turned round: a trip that starts at the stop is left out and a trip that ends there is kept. A cancelled one is skipped.
 2. The rider can board at the stop itself or at any stop within 200 metres in a straight line, from the places in `stops.txt`. The walk is the distance at 1.2 metres a second. A stop with the same `parent_station` counts at any distance and is marked `sameStation`.
-3. For each arrival, the services of `to` at those stops are grouped by route and headsign. In each group, `next` is the first service that leaves after the rider has arrived and walked over. `spareSeconds` is what is left. When one trip calls at two of the stops, the stop that leaves more time is used.
+3. For each arrival, the services of `to` at those stops are grouped by route and the place they end at. In each group, `next` is the first service that leaves after the rider has arrived and walked over. `spareSeconds` is what is left. When one trip calls at two of the stops, the stop that leaves more time is used.
 4. `missed` is the service the timetable has the rider change to, worked out the same way from the scheduled times, when it is cancelled or now leaves before the rider gets there. A service with no live time counts at its timetable time.
 
 With the recorded sample `missed` is not set, because the list has no timetable trips.
@@ -167,7 +167,7 @@ For each stop of the cancelled trip but its last, `departures/cancellations.ts` 
 - A trip that is over: its timetable times that have passed.
 - A cancelled trip: none.
 
-The next service at a stop is the earliest call at or after the time the cancelled one was due. `waitSeconds` runs from that due time to the call. A stop is left out when that call is in the past. A stop with no call has `next: null`.
+A call counts at every stop of the same station, so a train from another platform is found. The next service at a stop is the earliest call at or after the time the cancelled one was due. `waitSeconds` runs from that due time to the call. A stop is left out when that call is in the past. A stop with no call has `next: null`.
 
 The list is empty for a recording, as the average waits are.
 

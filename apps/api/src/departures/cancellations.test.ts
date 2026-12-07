@@ -21,6 +21,8 @@ const timetable = parseTimetable({
     ...[1, 2, 3, 4, 5].map((n) => `70-1,Weekday-1,t${n},Britomart to Botany,0`),
     ...[1, 2, 3, 4, 5].map((n) => `70-1,Weekday-1,back${n},Botany to Britomart,1`),
     '70-1,Saturday-1,sat1,Britomart to Botany,0',
+    'EAST-1,Weekday-1,train1,Manukau 1 To Swanson 1,0',
+    'EAST-1,Weekday-1,train2,Manukau 2 To Swanson 1,0',
   ].join('\n'),
   calendar: [
     'service_id,monday,tuesday,wednesday,thursday,friday,saturday,sunday,start_date,end_date',
@@ -33,6 +35,13 @@ const timetable = parseTimetable({
     ...[1, 2, 3, 4, 5].flatMap((n) => stopTimes(`t${n}`, (n - 1) * 10)),
     ...[1, 2, 3, 4, 5].flatMap((n) => stopTimes(`back${n}`, (n - 1) * 10)),
     ...stopTimes('sat1', 12),
+    // The second train leaves from the other platform of the first station.
+    'train1,08:00:00,08:00:00,p1,1',
+    'train1,08:10:00,08:10:00,q,2',
+    'train1,08:20:00,08:20:00,r,3',
+    'train2,08:15:00,08:15:00,p2,1',
+    'train2,08:25:00,08:25:00,q,2',
+    'train2,08:35:00,08:35:00,r,3',
   ].join('\n'),
 });
 
@@ -68,7 +77,11 @@ function cancellations(services: ServiceDelay[], options: Options = {}) {
     positions: options.positions ?? [],
     finishedTripIds: options.finishedTripIds ?? [],
     route: () => ({ name: '70', mode: 'bus' }),
-    stop: (stopId) => ({ code: null, name: `Stop ${stopId}` }),
+    stop: (stopId) => ({
+      code: null,
+      name: `Stop ${stopId}`,
+      parentId: stopId.startsWith('p') ? 'station-p' : null,
+    }),
     now: new Date(EIGHT + (options.minute ?? 12) * 60_000),
   });
 }
@@ -208,6 +221,19 @@ describe('cancellationsNow', () => {
       ['t5', 2, null],
       ['t1', 0, 1200],
       ['t2', 0, 600],
+    ]);
+  });
+
+  it('counts a train that leaves from another platform of the same station', () => {
+    const [found] = cancellations([{ ...service('train1', 'cancelled'), routeId: 'EAST-1' }], {
+      minute: 5,
+    });
+
+    expect(
+      found?.stops.map((stop) => [stop.stop.stopId, stop.next?.tripId, stop.waitSeconds]),
+    ).toEqual([
+      ['p1', 'train2', 900],
+      ['q', 'train2', 900],
     ]);
   });
 });

@@ -1,7 +1,7 @@
 import type { Mode } from '@akl-delays/shared';
 import { describe, expect, it } from 'vitest';
 import { GtfsError } from './csv.ts';
-import { modeFromRouteType, parseRoutes, schoolRoute } from './routes.ts';
+import { modeFromRouteType, otherVersions, parseRoutes, schoolRoute } from './routes.ts';
 
 describe('modeFromRouteType', () => {
   it.each<[number, Mode | null]>([
@@ -93,5 +93,28 @@ describe('schoolRoute', () => {
 
   it.each(['NX1-203', 'STH-201', 'S-C', 'S050B', '70-221'])('does not guess for %s', (routeId) => {
     expect(schoolRoute(routeId)).toBeUndefined();
+  });
+});
+
+describe('otherVersions', () => {
+  const find = otherVersions(
+    parseRoutes(
+      ['route_id,route_short_name,route_long_name,route_type', '355-205,355,,3', 'r2,EAST,,2'].join(
+        '\n',
+      ),
+    ),
+  );
+
+  it('reads a newer version of a route from the version the file has', () => {
+    expect(find('355-221')).toEqual({ routeId: '355-221', name: '355', mode: 'bus' });
+  });
+
+  it('finds nothing for a route the file does not have in any version', () => {
+    expect(find('356-221')).toBeUndefined();
+  });
+
+  it('finds nothing for an id with no version', () => {
+    expect(find('r3')).toBeUndefined();
+    expect(find('r2')).toBeUndefined();
   });
 });

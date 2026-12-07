@@ -22,7 +22,9 @@ export function statusLabel(status: DelayStatus): string {
 export function formatDelay(delaySeconds: number | null, status: DelayStatus): string {
   if (status === 'cancelled') return 'cancelled';
   if (delaySeconds === null) return 'no data';
-  const minutes = Math.round(delaySeconds / 60);
+  // Whole minutes gone, as a clock counts them. Rounding would show 5 min for a delay just under the
+  // 5 minutes where late starts and for one just over it, with two different statuses next to them.
+  const minutes = Math.trunc(delaySeconds / 60);
   if (minutes === 0) return 'on time';
   return minutes > 0 ? `${minutes} min late` : `${-minutes} min early`;
 }

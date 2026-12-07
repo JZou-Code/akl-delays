@@ -18,7 +18,9 @@ export interface CancellationsInput {
   positions: readonly TripPosition[];
   finishedTripIds: readonly string[];
   route: (routeId: string) => { name: string | null; mode: Mode | null } | undefined;
-  stop: (stopId: string) => { code: string | null; name: string | null } | undefined;
+  stop: (
+    stopId: string,
+  ) => { code: string | null; name: string | null; parentId?: string | null } | undefined;
   now: Date;
 }
 
@@ -54,7 +56,10 @@ export function cancellationsNow(input: CancellationsInput): Cancellation[] {
     run: { date: string; start: number },
   ): CancelledStop[] => {
     // Every call the other services of the route make at the stops of the cancelled trip.
-    const wanted = new Set(trip.stopIds);
+    // The platforms of a train station are stops of their own, and the next train can leave from another one.
+    // AT files them under one station, so calls are matched by station where a stop has one.
+    const station = (stopId: string) => input.stop(stopId)?.parentId ?? stopId;
+    const wanted = new Set(trip.stopIds.map(station));
     const calls = new Map<string, Call[]>();
     const add = (stopId: string, call: Call) => {
       const at = calls.get(stopId);
@@ -71,7 +76,7 @@ export function cancellationsNow(input: CancellationsInput): Cancellation[] {
       const calendar = timetable.activeServices(run.date).has(other.serviceId);
       // Nobody can board a trip at its last stop.
       for (let index = 0; index < other.stopIds.length - 1; index += 1) {
-        const stopId = other.stopIds[index]!;
+        const stopId = station(other.stopIds[index]!);
         if (!wanted.has(stopId)) continue;
         if (state !== undefined && position !== undefined && reached !== -1) {
           // A stop the service has passed is kept: it took the riders who were waiting there.
@@ -104,7 +109,7 @@ export function cancellationsNow(input: CancellationsInput): Cancellation[] {
       const due = run.start + trip.seconds[index]!;
       // A rider who came for the cancelled service is at the stop from the time it was due.
       let next: Call | undefined;
-      for (const call of calls.get(stopId) ?? []) {
+      for (const call of calls.get(station(stopId)) ?? []) {
         const at = call.expected ?? call.scheduled;
         if (at < due) continue;
         if (next === undefined || at < (next.expected ?? next.scheduled)) next = call;

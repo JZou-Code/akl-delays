@@ -38,6 +38,21 @@ export function parseRoutes(text: string): Map<string, Route> {
   );
 }
 
+const VERSION = /-\d+$/;
+
+// AT ends a route id with a version, as in 355-205, and the feed moves to a new one before a downloaded
+// routes.txt does. The name and the mode stay the same, so they are read from the version the file has.
+export function otherVersions(routes: ReadonlyMap<string, Route>) {
+  const byName = new Map<string, Route>();
+  for (const route of routes.values()) {
+    if (VERSION.test(route.routeId)) byName.set(route.routeId.replace(VERSION, ''), route);
+  }
+  return (routeId: string): Route | undefined => {
+    const known = VERSION.test(routeId) ? byName.get(routeId.replace(VERSION, '')) : undefined;
+    return known === undefined ? undefined : { ...known, routeId };
+  };
+}
+
 const SCHOOL_ROUTE_ID = /^(S\d+[A-Z]*)-\d+$/;
 
 // AT's routes.txt leaves out school buses. Their ids look like S050B-203 in the realtime feed.

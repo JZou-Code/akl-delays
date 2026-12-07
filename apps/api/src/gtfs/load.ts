@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { parseRoutes, schoolRoute, type Route } from './routes.ts';
+import { otherVersions, parseRoutes, schoolRoute, type Route } from './routes.ts';
 import { parseStops, type Stop } from './stops.ts';
 import { parseTimetable, type Timetable } from './timetable.ts';
 
@@ -49,8 +49,9 @@ export async function loadGtfs(dir: string, readText: ReadText): Promise<Gtfs> {
   ]);
   const routes = parseRoutes(routesText);
   const stops = parseStops(stopsText);
+  const otherVersion = otherVersions(routes);
   return {
-    route: (routeId) => routes.get(routeId) ?? schoolRoute(routeId),
+    route: (routeId) => routes.get(routeId) ?? otherVersion(routeId) ?? schoolRoute(routeId),
     stop: (stopId) => stops.get(stopId),
     stops: () => [...stops.values()],
     timetable,

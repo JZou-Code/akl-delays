@@ -1,4 +1,5 @@
 import type { Connection, Departure, OnwardService, StopSummary } from '@akl-delays/shared';
+import { placeKey } from './place.ts';
 
 export const MAX_ARRIVALS = 3;
 export const MAX_ONWARD = 6;
@@ -111,7 +112,7 @@ export function connectionsFor(input: ConnectionsInput): Connection[] {
       for (const option of options) {
         // Staying on the same service is not a change.
         if (option.departure.tripId === arrival.tripId) continue;
-        const key = `${option.departure.routeId} ${option.departure.headsign ?? ''}`;
+        const key = `${option.departure.routeId} ${placeKey(option.departure.headsign)}`;
         const group = groups.get(key);
         if (group === undefined) groups.set(key, [option]);
         else group.push(option);

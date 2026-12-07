@@ -2,6 +2,19 @@
 
 Newest first. Each entry says what was chosen and why.
 
+## 2026-12-07: what a run through the whole page turned up
+
+Every page was driven in a headless browser against the live feed, and the API was called with bad input. Six things were changed.
+
+- A change listed six trains where a rider has three choices. AT ends a train's destination with a platform number, as in "Swanson 1 Via Waitemata 4" and "Swanson 2 Via Waitemata 4", and the list kept one service for each spelling. Services of a route are now grouped by the place they end at, with the number and the "Via" part left out. The gaps on the stop page use the same grouping.
+- The page showed those platform numbers. They are the platform at the far end, which means nothing at the stop the rider is at. A lone digit after a place name is left out when a destination is shown. "Pier 6" is a name and stays.
+- The Cancellations page gave a 90 minute wait at the first station of a cancelled train and 10 minutes at every other. The next train left from another platform, which is another stop id. The next service is now matched by station where AT files the stop under one.
+- The board showed "5 min late" next to both On time and Late. Late starts above 300 seconds, and 290 and 310 both round to 5 minutes. Minutes are now cut, not rounded, so a service shown as on time never reads 5 minutes or more.
+- The feed had moved five routes to a new version of their id, such as `355-221` where the downloaded `routes.txt` had `355-205`. They showed with the id for a name and no mode, and the summary left them out, so its total was below the board's. A route id the file does not have is now read from another version of the same route.
+- The page had no icon, so every load asked for one and got a 404.
+
+The same run showed the downloaded timetable was ten days old: 103 of 639 running trips were not in it. It was downloaded again. Nothing in the page says when the timetable is out of date. That is not built.
+
 ## 2026-12-07: a cancelled service is shown by who it leaves waiting
 
 On the board a cancellation is one row with a status. That says a service did not run. It does not say what that costs anyone. The Cancellations page takes each cancelled service and, for every stop it was still due at, finds the next service of the same route going the same way and how long after the cancelled one it comes. Where nothing comes later that day it says so, and those are listed first.

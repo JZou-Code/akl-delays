@@ -8,6 +8,7 @@ import {
   type TimetableTrip,
 } from '../gtfs/index.ts';
 import type { TripPosition } from '../store/index.ts';
+import { placeKey } from './place.ts';
 
 export const DEFAULT_WINDOW_MINUTES = 180;
 export const DEFAULT_DEPARTURES = 20;
@@ -62,7 +63,7 @@ function scheduledSeconds({ departure }: Timed): number {
 function setGaps(found: readonly Timed[]): void {
   const groups = new Map<string, Timed[]>();
   for (const timed of found) {
-    const key = `${timed.departure.routeId} ${timed.departure.headsign ?? ''}`;
+    const key = `${timed.departure.routeId} ${placeKey(timed.departure.headsign)}`;
     const group = groups.get(key);
     if (group === undefined) groups.set(key, [timed]);
     else group.push(timed);
