@@ -52,8 +52,8 @@ describe('WaitsSection', () => {
     renderSection(answering([wait]));
 
     await screen.findByRole('link', { name: '70' });
-    expect(screen.getByText(/turns up at a random moment/)).toHaveTextContent(
-      'It is an average over such riders, not the wait of any one rider.',
+    expect(screen.getByRole('button', { name: 'About these waits' })).toHaveAccessibleDescription(
+      /It is an average over such riders, not the wait of any one rider\./,
     );
   });
 

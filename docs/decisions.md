@@ -10,6 +10,10 @@ The home page lists the routes where riders wait longest over what the timetable
 
 The page says in words that this is an average over riders who turn up at random, and not the wait of any one rider. One rider waits anything from nothing to the whole of the longest gap.
 
+The figure is worked out as if each service keeps the delay it has now until it reaches the stop the gaps are measured at. A service can make up time or lose more on the way, so this is an estimate from one moment, not a record of what happened. The page says this too.
+
+These words, and the other notes on how a figure is worked out, sit behind a question mark next to the thing they explain. The note opens on hover, on keyboard focus and on a tap, and a screen reader gets it as the description of the button. Notes that tell the rider what to do next, and the line saying an answer was written by an AI model, stay in the open.
+
 The gaps are between the running services of one route and direction as they pass one stop, the stop most of them call at. Each service is taken to keep the delay it has now, as GTFS Realtime says to read a delay. The timetable wait uses the timetable's gaps between the same services. A cancelled service has no time of its own, so the gap runs across it. A trip the timetable has between two running ones and the feed says nothing about breaks the chain: no gap is measured across it, because nobody knows where it is.
 
 Three limits were picked by eye and not measured. A direction needs two gaps, so three running services in a row. The timetable's gaps have to average 15 minutes or less, because on a route that runs less often riders do come for a set time and a random arrival is the wrong model. A route is listed only with a minute or more of extra wait.

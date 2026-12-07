@@ -61,16 +61,6 @@ describe('ConnectionList', () => {
     expect(within(item).getByText('17 min to spare')).not.toHaveClass('change-tight');
   });
 
-  it('says the walk is an estimate only when a change needs one', () => {
-    renderList([{ arrival, onward: [onward] }]);
-    expect(screen.getByText(/Walks are estimated from the straight line/)).toBeInTheDocument();
-  });
-
-  it('leaves the walk note out when every change is at the same stop', () => {
-    renderList([{ arrival, onward: [{ ...onward, walkSeconds: 0 }] }]);
-    expect(screen.queryByText(/Walks are estimated/)).not.toBeInTheDocument();
-  });
-
   it('says which planned service is missed', () => {
     renderList([{ arrival, onward: [onward] }]);
 

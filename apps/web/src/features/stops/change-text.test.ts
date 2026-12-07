@@ -1,6 +1,6 @@
 import type { OnwardService } from '@akl-delays/shared';
 import { describe, expect, it } from 'vitest';
-import { hasWalk, missedText, spareNote, whereText } from './change-text.ts';
+import { missedText, spareNote, whereText } from './change-text.ts';
 
 const onward: OnwardService = {
   routeId: '82-1',
@@ -72,11 +72,5 @@ describe('a stop outside the station', () => {
     expect(whereText({ ...onward, sameStation: false })).toBe(
       'from Stop B Panmure Station, a stop nearby, about 1 min walk',
     );
-  });
-
-  it('counts as a walk, and the stop itself does not', () => {
-    const arrival = {} as never;
-    expect(hasWalk([{ arrival, onward: [onward] }])).toBe(true);
-    expect(hasWalk([{ arrival, onward: [{ ...onward, walkSeconds: 0 }] }])).toBe(false);
   });
 });

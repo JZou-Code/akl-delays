@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { LoadNotice, SearchBox } from '../../components/index.ts';
+import { Help, LoadNotice, SearchBox } from '../../components/index.ts';
 import { ConnectionList } from './ConnectionList.tsx';
 import { useConnections } from './useConnections.ts';
 
@@ -32,11 +32,15 @@ export function ChangeSection({
 }: ChangeSectionProps): ReactElement {
   return (
     <section className="change" aria-labelledby="change-heading">
-      <h3 id="change-heading">Changing here?</h3>
-      <p className="stop-note">
-        Name the route you arrive on and the route you change to. Each arrival is matched with the
-        first service you can catch, from this stop or one within 200 metres.
-      </p>
+      <div className="help-row">
+        <h3 id="change-heading">Changing here?</h3>
+        <Help label="About changes">
+          Name the route you arrive on and the route you change to. Each arrival is matched with the
+          first service you can catch, from this stop, another stop of the same station, or one
+          within 200 metres. Walks are estimated from the straight line between stops. Allow longer
+          for a road crossing or stairs.
+        </Help>
+      </div>
       <form
         className="filters"
         aria-label="Routes to change between"

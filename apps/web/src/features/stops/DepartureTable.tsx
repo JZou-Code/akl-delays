@@ -6,6 +6,7 @@ import {
   formatDelay,
   formatTime,
   formatWait,
+  Help,
   StatusBadge,
 } from '../../components/index.ts';
 import { routePath } from '../route/index.ts';
@@ -56,7 +57,14 @@ function Gap({ departure }: { departure: Departure }): ReactElement | null {
 export function DepartureTable({ departures, now }: DepartureTableProps): ReactElement {
   return (
     <table className="services departures">
-      <caption>Services due at this stop, soonest first</caption>
+      <caption>
+        Services due at this stop, soonest first
+        <Help label="About the times">
+          Scheduled is the timetable's time. Expected is that time moved by how late or early the
+          service is running now. A service that has not reported yet has no expected time. The list
+          covers the next three hours.
+        </Help>
+      </caption>
       <thead>
         <tr>
           <th scope="col">Route</th>

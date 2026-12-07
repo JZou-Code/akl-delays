@@ -1,6 +1,6 @@
 import type { DelayStatus, RouteLine } from '@akl-delays/shared';
 import type { CSSProperties, ReactElement } from 'react';
-import { destination, statusLabel } from '../../components/index.ts';
+import { destination, Help, statusLabel } from '../../components/index.ts';
 import { levels, lineText, serviceText, stopPercent } from './line-text.ts';
 
 // CSS reads the place along the line and the level from custom properties.
@@ -69,11 +69,13 @@ export function RouteLines({ lines }: { lines: readonly RouteLine[] }): ReactEle
       {lines.map((line) => (
         <Line key={line.headsign ?? ''} line={line} />
       ))}
-      <Key lines={lines} />
-      <p className="line-note">
-        Each dot is a service at the last stop it reported at. Each mark is a stop, spaced by the
-        timetable&apos;s minutes, so dots close together are close in time.
-      </p>
+      <div className="help-row">
+        <Key lines={lines} />
+        <Help label="About this drawing">
+          Each dot is a service at the last stop it reported at. Each mark is a stop, spaced by the
+          timetable&apos;s minutes, so dots close together are close in time.
+        </Help>
+      </div>
     </div>
   );
 }

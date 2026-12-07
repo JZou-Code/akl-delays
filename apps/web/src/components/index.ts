@@ -10,6 +10,8 @@ export {
   modeLabel,
   statusLabel,
 } from './format.ts';
+export { Help } from './Help.tsx';
+export type { HelpProps } from './Help.tsx';
 export { LoadNotice } from './LoadNotice.tsx';
 export type { LoadNoticeProps } from './LoadNotice.tsx';
 export { SEARCH_DELAY_MS, SearchBox } from './SearchBox.tsx';

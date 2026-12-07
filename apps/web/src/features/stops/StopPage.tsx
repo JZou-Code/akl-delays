@@ -29,11 +29,6 @@ function Body({ polling, route }: { polling: Polling<StopDepartures>; route: str
       ) : (
         <DepartureTable departures={data.departures} now={now} />
       )}
-      <p className="stop-note">
-        Scheduled is the timetable's time. Expected is that time moved by how late or early the
-        service is running now. A service that has not reported yet has no expected time. The list
-        covers the next three hours.
-      </p>
     </>
   );
 }

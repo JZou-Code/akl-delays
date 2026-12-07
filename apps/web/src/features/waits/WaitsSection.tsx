@@ -2,7 +2,7 @@ import type { RouteWait } from '@akl-delays/shared';
 import type { ReactElement } from 'react';
 import { Link } from 'react-router';
 import { isNoDataYet } from '../../api/index.ts';
-import { destination, LoadNotice } from '../../components/index.ts';
+import { destination, Help, LoadNotice } from '../../components/index.ts';
 import { routePath } from '../route/index.ts';
 import { useWaits } from './useWaits.ts';
 import { extraText, gapText, longestWaits, waitText } from './wait-text.ts';
@@ -29,12 +29,15 @@ export function WaitsSection(): ReactElement | null {
   const rows = waits.data === undefined ? [] : longestWaits(waits.data.routes);
   return (
     <section className="waits">
-      <h2>Longest waits now</h2>
-      <p className="detail">
-        The average wait of a rider who turns up at a random moment, worked out from the gaps
-        between services as they run now. It is an average over such riders, not the wait of any one
-        rider. Only routes the timetable runs every 15 minutes or more often are measured.
-      </p>
+      <h2>
+        Longest waits now
+        <Help label="About these waits">
+          The average wait of a rider who turns up at a random moment, worked out from the gaps
+          between services if each keeps the delay it has now. It is an average over such riders,
+          not the wait of any one rider. Only routes the timetable runs every 15 minutes or more
+          often are measured.
+        </Help>
+      </h2>
       {waits.data === undefined ? (
         <LoadNotice loading={waits.loading} error={waits.error} />
       ) : rows.length === 0 ? (
