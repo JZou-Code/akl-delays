@@ -89,6 +89,7 @@ Types are in `packages/shared`. All times are ISO 8601 strings in UTC.
 | `GET /api/summary` | counts per mode and status, feed time, `stale` flag |
 | `GET /api/delays?mode=&status=&route=&stop=&q=&sort=&order=&limit=` | `{ total, services }`, worst delay first |
 | `GET /api/routes/:routeId` | one route, its running services, and a line of stops for each direction with the services on it |
+| `GET /api/cancellations` | `{ feedTimestamp, total, cancellations }`, each cancelled service with the stops it leaves waiting and the next service at each |
 | `GET /api/waits` | `{ feedTimestamp, routes }`, the average wait on each frequent route and direction next to the timetable's, largest extra wait first |
 | `GET /api/stops?q=` | `{ stops }`, at most 20, each `{ stopId, code, name }` |
 | `GET /api/stops/:stopId/departures?route=` | `{ stop, feedTimestamp, departures }`, soonest first, at most 20 |
@@ -155,12 +156,27 @@ The stop view has two boxes under the departures, Arriving on and Changing to, k
 
 The route answers 503 with no timetable or before the first poll. With the recorded sample `routes` is empty, because the recording's trips do not sit in today's timetable. The home page lists at most five rows with a minute or more of extra wait, and shows nothing for a 503.
 
+## What a cancellation leaves behind
+
+`GET /api/cancellations` gives one entry for each cancelled service that still leaves a rider waiting. `total` counts every cancelled service in the feed, so the page can say how many are not listed.
+
+For each stop of the cancelled trip but its last, `departures/cancellations.ts` collects the calls that other trips of the same route and direction make there:
+
+- A running trip with a known place: its timetable time at the stop, moved by its current delay. Stops it has passed are kept, with a time in the past.
+- A trip in the timetable that the feed has not reported: its timetable time on the same service day. `expectedAt` is null.
+- A trip that is over: its timetable times that have passed.
+- A cancelled trip: none.
+
+The next service at a stop is the earliest call at or after the time the cancelled one was due. `waitSeconds` runs from that due time to the call. A stop is left out when that call is in the past. A stop with no call has `next: null`.
+
+The list is empty for a recording, as the average waits are.
+
 ## Web app
 
 ```
 src/api         one function per API route, and the context that holds fetch
 src/hooks       usePolling, useNow
-src/features    summary, board, route, stops, waits, ask
+src/features    summary, board, route, stops, waits, cancellations, ask
 src/components  small shared pieces and the text formatting
 src/theme       the theme select and the saved choice
 ```

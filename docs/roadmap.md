@@ -87,6 +87,8 @@ The design is in [plan-ask.md](plan-ask.md).
 - [x] `departures`, `http`, `web/features/stops`: whether a change between two routes at a stop can be made
 - [x] `departures`, `web/features/stops`: a stop of the same station counts for a change at any distance
 - [x] `departures`, `http`, `web/features/waits`: the average wait on each frequent route next to the timetable's, on the home page
+- [x] `web/components`: notes on how a figure is worked out sit behind a help button
+- [x] `departures`, `http`, `web/features/cancellations`: each cancelled service with the stops it leaves waiting and how long for
 
 ## Later
 

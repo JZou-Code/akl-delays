@@ -1,6 +1,14 @@
-import type { Connection, Departure, RouteLine, RouteWait, StopSummary } from '@akl-delays/shared';
+import type {
+  Cancellation,
+  Connection,
+  Departure,
+  RouteLine,
+  RouteWait,
+  StopSummary,
+} from '@akl-delays/shared';
 import type { Gtfs } from '../gtfs/index.ts';
 import type { Snapshot } from '../store/index.ts';
+import { cancellationsNow } from './cancellations.ts';
 import { connectionsFor } from './connections.ts';
 import { departuresAt, type DeparturesInput } from './departures.ts';
 import { nearbyStops } from './nearby.ts';
@@ -40,6 +48,8 @@ export interface StopBoard {
   lines(routeId: string, snapshot: Snapshot): RouteLine[];
   // Empty for a recording: its trips do not sit in today's timetable.
   waits(snapshot: Snapshot): RouteWait[];
+  // Empty for a recording, for the same reason.
+  cancellations(snapshot: Snapshot): Cancellation[];
 }
 
 // null when the GTFS folder has no timetable.
@@ -117,6 +127,18 @@ export function createStopBoard({
             services: snapshot.services,
             positions: snapshot.positions,
             route: (routeId) => gtfs.route(routeId),
+            now: now(),
+          })
+        : [],
+    cancellations: (snapshot) =>
+      includeScheduled
+        ? cancellationsNow({
+            timetable,
+            services: snapshot.services,
+            positions: snapshot.positions,
+            finishedTripIds: snapshot.finishedTripIds,
+            route: (routeId) => gtfs.route(routeId),
+            stop: (stopId) => gtfs.stop(stopId),
             now: now(),
           })
         : [],

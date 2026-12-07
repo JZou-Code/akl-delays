@@ -1,5 +1,7 @@
 export { DEFAULT_DEPARTURES, DEFAULT_WINDOW_MINUTES, departuresAt } from './departures.ts';
 export type { DeparturesInput } from './departures.ts';
+export { CANCELLED_AHEAD_SECONDS, cancellationsNow } from './cancellations.ts';
+export type { CancellationsInput } from './cancellations.ts';
 export { MAX_ARRIVALS, MAX_ONWARD, connectionsFor } from './connections.ts';
 export type { BoardingStop, ConnectionsInput } from './connections.ts';
 export { NEARBY_METRES, WALK_METRES_PER_SECOND, nearbyStops } from './nearby.ts';

@@ -2,6 +2,18 @@
 
 Newest first. Each entry says what was chosen and why.
 
+## 2026-12-07: a cancelled service is shown by who it leaves waiting
+
+On the board a cancellation is one row with a status. That says a service did not run. It does not say what that costs anyone. The Cancellations page takes each cancelled service and, for every stop it was still due at, finds the next service of the same route going the same way and how long after the cancelled one it comes. Where nothing comes later that day it says so, and those are listed first.
+
+A stop drops off the list once the next service has been there, because nobody is still waiting on account of the cancelled one. A service that has reported past a stop counts as having called there. So the list shrinks as time passes and a cancellation leaves it when its last stop has been served. A cancelled service that starts more than three hours from now is not listed yet. The page says how many of the cancelled services it lists.
+
+Only the same route is counted. Another route often calls at the same stops, and a rider going a short way can take it. The page cannot know where a rider is going, so it gives the figure for the route and says in the help note that there may be a quicker way.
+
+A next service that the feed has reported is taken at its timetable time moved by its current delay. One that has not reported is taken at its timetable time, and the page says that.
+
+The feed entry for a cancelled trip has a start date. The snapshot does not keep it, so the service day is worked out: the first of yesterday, today and tomorrow on which the trip runs and still leaves a stop waiting.
+
 ## 2026-12-07: frequent routes are ranked by the average wait, not by how late they run
 
 A board sorted by delay answers the wrong question for a route that runs every few minutes. Nobody reads a timetable for such a route. A rider turns up and waits, so what counts is how even the gaps are. Three buses each a few minutes late show as on time or a little late, and they can still leave one gap of 18 minutes and one of 2.

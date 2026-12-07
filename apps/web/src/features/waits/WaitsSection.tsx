@@ -29,15 +29,15 @@ export function WaitsSection(): ReactElement | null {
   const rows = waits.data === undefined ? [] : longestWaits(waits.data.routes);
   return (
     <section className="waits">
-      <h2>
-        Longest waits now
+      <div className="help-row">
+        <h2>Longest waits now</h2>
         <Help label="About these waits">
           The average wait of a rider who turns up at a random moment, worked out from the gaps
           between services if each keeps the delay it has now. It is an average over such riders,
           not the wait of any one rider. Only routes the timetable runs every 15 minutes or more
           often are measured.
         </Help>
-      </h2>
+      </div>
       {waits.data === undefined ? (
         <LoadNotice loading={waits.loading} error={waits.error} />
       ) : rows.length === 0 ? (

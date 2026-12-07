@@ -2,14 +2,15 @@ import type {
   ApiError,
   AskRequest,
   AskResponse,
-  DelaysPage,
+  Cancellations,
   DelayStatus,
+  DelaysPage,
   Health,
   Mode,
   RouteDetail,
-  StopConnections,
   SortKey,
   SortOrder,
+  StopConnections,
   StopDepartures,
   StopsPage,
   Summary,
@@ -121,6 +122,10 @@ export function getRoute(routeId: string, options: CallOptions): Promise<RouteDe
 
 export function getWaits(options: CallOptions): Promise<Waits> {
   return getJson('/api/waits', options);
+}
+
+export function getCancellations(options: CallOptions): Promise<Cancellations> {
+  return getJson('/api/cancellations', options);
 }
 
 export function searchStops(text: string, options: CallOptions): Promise<StopsPage> {

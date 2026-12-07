@@ -38,6 +38,9 @@ const detail: RouteDetail = {
 function answer(input: Parameters<Fetch>[0]): unknown {
   if (input === '/api/summary') return summary;
   if (input === '/api/waits') return { feedTimestamp: summary.feedTimestamp, routes: [] };
+  if (input === '/api/cancellations') {
+    return { feedTimestamp: summary.feedTimestamp, total: 0, cancellations: [] };
+  }
   if (input === '/api/routes/NX1-901') return detail;
   return { total: 1, services: [service] };
 }
@@ -62,6 +65,19 @@ describe('App', () => {
     const nav = screen.getByRole('navigation', { name: 'Main' });
     expect(nav).toContainElement(screen.getByRole('link', { name: 'Live board' }));
     expect(nav).toContainElement(screen.getByRole('link', { name: 'Stop departures' }));
+  });
+
+  it('shows the cancellations at /cancellations', async () => {
+    renderApp('/cancellations');
+
+    expect(
+      screen.getByRole('heading', { name: 'Who a cancellation leaves waiting' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Cancellations' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(await screen.findByText('No service is cancelled right now.')).toBeInTheDocument();
   });
 
   it('shows the stop search at /stops', () => {

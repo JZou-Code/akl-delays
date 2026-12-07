@@ -10,6 +10,7 @@ import {
   getHealth,
   getRoute,
   getSummary,
+  getCancellations,
   getWaits,
   isNoDataYet,
   isNotFound,
@@ -133,6 +134,20 @@ describe('getWaits', () => {
 
     expect(await getWaits({ fetch })).toEqual(waits);
     expect(calledPath(fetch)).toBe('/api/waits');
+  });
+});
+
+describe('getCancellations', () => {
+  it('returns the cancellations', async () => {
+    const cancellations = {
+      feedTimestamp: '2026-11-19T19:00:00.000Z',
+      total: 0,
+      cancellations: [],
+    };
+    const fetch = answering(cancellations);
+
+    expect(await getCancellations({ fetch })).toEqual(cancellations);
+    expect(calledPath(fetch)).toBe('/api/cancellations');
   });
 });
 

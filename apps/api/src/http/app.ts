@@ -1,6 +1,7 @@
 import type {
   ApiError,
   AskResponse,
+  Cancellations,
   DelaysPage,
   FeedSourceName,
   Health,
@@ -137,6 +138,24 @@ export function createApp({ store, feedSource, assistant, stops }: AppOptions): 
     const body: Waits = {
       feedTimestamp: snapshot.feedTimestamp,
       routes: stops.waits(snapshot),
+    };
+    response.json(body);
+  });
+
+  app.get('/api/cancellations', (_request, response) => {
+    if (stops === null) {
+      sendError(response, 503, NO_TIMETABLE);
+      return;
+    }
+    const snapshot = store.get();
+    if (snapshot === null) {
+      sendError(response, 503, NO_DATA);
+      return;
+    }
+    const body: Cancellations = {
+      feedTimestamp: snapshot.feedTimestamp,
+      total: snapshot.services.filter((service) => service.status === 'cancelled').length,
+      cancellations: stops.cancellations(snapshot),
     };
     response.json(body);
   });

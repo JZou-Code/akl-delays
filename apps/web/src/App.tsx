@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import { Link, NavLink, Route, Routes } from 'react-router';
 import { BoardPage } from './features/board/index.ts';
+import { CANCELLATIONS_PATH, CancellationsPage } from './features/cancellations/index.ts';
 import { ROUTE_PATH, RoutePage } from './features/route/index.ts';
 import { STOP_PATH, STOPS_PATH, StopPage, StopsPage } from './features/stops/index.ts';
 import { ThemeSelect } from './theme/index.ts';
@@ -30,6 +31,7 @@ export function App(): ReactElement {
               Live board
             </NavLink>
             <NavLink to={STOPS_PATH}>Stop departures</NavLink>
+            <NavLink to={CANCELLATIONS_PATH}>Cancellations</NavLink>
           </nav>
           <ThemeSelect />
         </div>
@@ -40,6 +42,7 @@ export function App(): ReactElement {
           <Route path={ROUTE_PATH} element={<RoutePage />} />
           <Route path={STOPS_PATH} element={<StopsPage />} />
           <Route path={STOP_PATH} element={<StopPage />} />
+          <Route path={CANCELLATIONS_PATH} element={<CancellationsPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>

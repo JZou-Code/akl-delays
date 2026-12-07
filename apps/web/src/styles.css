@@ -95,6 +95,7 @@ a {
 .page-header nav {
   display: flex;
   flex-basis: 100%;
+  flex-wrap: wrap;
   order: 1;
   gap: 0.25rem;
   margin-bottom: -1px;
@@ -815,7 +816,7 @@ input[type='search'],
 }
 
 .waits ol {
-  margin: 0.75rem 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -849,6 +850,59 @@ input[type='search'],
   white-space: nowrap;
 }
 
+.cancellations > ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cancellations > ol > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.25rem 1rem;
+  padding: 0.375rem 0 0.375rem 0.75rem;
+  border-left: 3px solid var(--warn);
+}
+
+.cancellations > ol > li + li {
+  margin-top: 1rem;
+}
+
+.cancel-route,
+.cancel-impact {
+  font-weight: 500;
+}
+
+.cancel-impact {
+  white-space: nowrap;
+}
+
+.cancellations li ul {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cancellations li ul li {
+  padding: 0.25rem 0;
+}
+
+.cancel-place {
+  display: block;
+}
+
+.cancellations .detail {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 32rem) {
+  .cancellations > ol > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* On the narrowest phones five columns leave the stop name no room. The mode filter still says the mode. */
 @media (max-width: 22rem) {
   .services :is(th, td):nth-child(2) {
@@ -868,8 +922,12 @@ input[type='search'],
   gap: 0.25rem 0.5rem;
 }
 
-.help-row > h3 {
+.help-row > :is(h2, h3) {
   margin: 0;
+}
+
+.help-row:has(> h2) {
+  margin-bottom: 0.75rem;
 }
 
 .help button {

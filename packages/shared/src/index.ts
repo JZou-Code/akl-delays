@@ -194,6 +194,48 @@ export interface Waits {
   routes: RouteWait[];
 }
 
+// One stop a cancelled service was still due at.
+export interface CancelledStop {
+  stop: StopSummary;
+  // When the cancelled service was due here.
+  scheduledAt: string;
+  // The next service of the same route going the same way that a rider can board here.
+  // null when the route has no later one that day.
+  next: {
+    tripId: string;
+    scheduledAt: string;
+    // null when the feed has not reported the service, so only the timetable's time is known.
+    expectedAt: string | null;
+  } | null;
+  // From the time the cancelled service was due to the time the next one comes. null with no next one.
+  waitSeconds: number | null;
+}
+
+// A cancelled service and what it leaves behind at the stops where a rider can still be waiting for it.
+export interface Cancellation {
+  tripId: string;
+  routeId: string;
+  routeName: string | null;
+  mode: Mode | null;
+  headsign: string | null;
+  // When it was due at its first stop.
+  startsAt: string;
+  // The longest waitSeconds among the stops. null when no stop has a later service.
+  longestWaitSeconds: number | null;
+  // The stops with no later service that day.
+  stranded: number;
+  // In the order the service calls at them. Stops where the next service has already come are left out.
+  stops: CancelledStop[];
+}
+
+export interface Cancellations {
+  feedTimestamp: string;
+  // Every cancelled service in the feed. Those with no stop still affected are not in the list.
+  total: number;
+  // Stops with no later service first, then the longest wait first.
+  cancellations: Cancellation[];
+}
+
 export const QUESTION_MAX_LENGTH = 300;
 
 export interface AskRequest {

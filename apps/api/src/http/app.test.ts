@@ -1,5 +1,6 @@
 import type {
   AskResponse,
+  Cancellation,
   DelaysPage,
   DelayStatus,
   Mode,
@@ -354,6 +355,7 @@ describe('GET /api/routes/:routeId', () => {
           return [line];
         },
         waits: () => [],
+        cancellations: () => [],
       },
     });
 
@@ -562,6 +564,25 @@ describe('stop routes', () => {
     cancelled: 0,
   };
 
+  const cancellation: Cancellation = {
+    tripId: 't9',
+    routeId: '70-205',
+    routeName: '70',
+    mode: 'bus',
+    headsign: 'Britomart To Botany',
+    startsAt: '2026-11-19T19:10:00.000Z',
+    longestWaitSeconds: 600,
+    stranded: 0,
+    stops: [
+      {
+        stop: albany,
+        scheduledAt: '2026-11-19T19:10:00.000Z',
+        next: { tripId: 't10', scheduledAt: '2026-11-19T19:20:00.000Z', expectedAt: null },
+        waitSeconds: 600,
+      },
+    ],
+  };
+
   function setup(snapshot: Snapshot | null = snapshotOf()) {
     const asked: { stopId: string; routePrefix: string | undefined }[] = [];
     const changes: { stopId: string; from: string; to: string }[] = [];
@@ -578,6 +599,7 @@ describe('stop routes', () => {
       },
       lines: () => [],
       waits: () => [wait],
+      cancellations: () => [cancellation],
     };
     const app = createApp({ store: storeWith(snapshot), feedSource: 'at', assistant: null, stops });
     return { app, asked, changes };
@@ -661,6 +683,24 @@ describe('stop routes', () => {
     expect((await request(setup(null).app).get('/api/waits')).status).toBe(503);
   });
 
+  it('gives the cancellations with the feed time and the count of every cancelled service', async () => {
+    const snapshot = snapshotOf();
+    const total = snapshot.services.filter((service) => service.status === 'cancelled').length;
+
+    const response = await request(setup(snapshot).app).get('/api/cancellations');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      feedTimestamp: '2026-11-19T19:00:00.000Z',
+      total,
+      cancellations: [cancellation],
+    });
+  });
+
+  it('answers 503 for the cancellations before the first poll', async () => {
+    expect((await request(setup(null).app).get('/api/cancellations')).status).toBe(503);
+  });
+
   it('gives the connections at a stop for the two routes, trimmed', async () => {
     const { app, changes } = setup();
 
@@ -704,6 +744,7 @@ describe('stop routes', () => {
       '/api/stops/4227-x/departures',
       '/api/stops/4227-x/connections?from=NX1&to=83',
       '/api/waits',
+      '/api/cancellations',
     ]) {
       const response = await request(app).get(path);
       expect(response.status).toBe(503);
