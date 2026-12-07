@@ -5,11 +5,13 @@ import type {
   RouteLine,
   RouteWait,
   StopSummary,
+  TimetableCoverage,
 } from '@akl-delays/shared';
-import type { Gtfs } from '../gtfs/index.ts';
+import { schoolRoute, type Gtfs } from '../gtfs/index.ts';
 import type { Snapshot } from '../store/index.ts';
 import { cancellationsNow } from './cancellations.ts';
 import { connectionsFor } from './connections.ts';
+import { timetableCoverage } from './coverage.ts';
 import { departuresAt, type DeparturesInput } from './departures.ts';
 import { nearbyStops } from './nearby.ts';
 import { routeLines } from './route-lines.ts';
@@ -50,6 +52,8 @@ export interface StopBoard {
   waits(snapshot: Snapshot): RouteWait[];
   // Empty for a recording, for the same reason.
   cancellations(snapshot: Snapshot): Cancellation[];
+  // null for a recording: it is not checked against today's timetable.
+  coverage(snapshot: Snapshot): TimetableCoverage | null;
 }
 
 // null when the GTFS folder has no timetable.
@@ -142,5 +146,13 @@ export function createStopBoard({
             now: now(),
           })
         : [],
+    coverage: (snapshot) =>
+      includeScheduled
+        ? timetableCoverage({
+            timetable,
+            services: snapshot.services,
+            expected: (routeId) => schoolRoute(routeId) === undefined,
+          })
+        : null,
   };
 }

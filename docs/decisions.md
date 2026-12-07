@@ -2,6 +2,16 @@
 
 Newest first. Each entry says what was chosen and why.
 
+## 2026-12-07: the page says when the timetable is out of date
+
+The timetable is a download, and AT replaces it from time to time. When the feed moves on, it names trips the downloaded files do not have. Those trips still show on the board, because the board needs only the feed. They drop out of stop departures, route lines, average waits and cancellations without a word. On 7 December the files were ten days old and 68 of 604 running services were not in them.
+
+`GET /api/health` now counts the trips in the feed that the timetable does not have. Every page shows a notice when at least 10 are missing and they are more than one in twenty. The two limits are a judgement, not a measurement. On a day with a current timetable none of 650 were missing, so there is room under them for the odd extra service.
+
+School buses are not counted. AT leaves them out of its timetable files, so they are always missing and say nothing about its age.
+
+The check does not download a new timetable. That stays a command someone runs, because loading it takes a restart and the files unpack to about 95 MB.
+
 ## 2026-12-07: what a run through the whole page turned up
 
 Every page was driven in a headless browser against the live feed, and the API was called with bad input. Six things were changed.
@@ -13,7 +23,7 @@ Every page was driven in a headless browser against the live feed, and the API w
 - The feed had moved five routes to a new version of their id, such as `355-221` where the downloaded `routes.txt` had `355-205`. They showed with the id for a name and no mode, and the summary left them out, so its total was below the board's. A route id the file does not have is now read from another version of the same route.
 - The page had no icon, so every load asked for one and got a 404.
 
-The same run showed the downloaded timetable was ten days old: 103 of 639 running trips were not in it. It was downloaded again. Nothing in the page says when the timetable is out of date. That is not built.
+The same run showed the downloaded timetable was ten days old: 103 of 639 running trips were not in it. It was downloaded again.
 
 ## 2026-12-07: a cancelled service is shown by who it leaves waiting
 

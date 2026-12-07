@@ -75,6 +75,7 @@ export function createApp({ store, feedSource, assistant, stops }: AppOptions): 
       lastFetchedAt: snapshot?.fetchedAt ?? null,
       assistant: assistant !== null,
       timetable: stops !== null,
+      timetableCoverage: stops === null || snapshot === null ? null : stops.coverage(snapshot),
     };
     response.json(body);
   });

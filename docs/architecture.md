@@ -85,7 +85,7 @@ Types are in `packages/shared`. All times are ISO 8601 strings in UTC.
 
 | Route | Returns |
 |-------|---------|
-| `GET /api/health` | `{ ok, feedSource, lastFetchedAt, assistant, timetable }` |
+| `GET /api/health` | `{ ok, feedSource, lastFetchedAt, assistant, timetable, timetableCoverage }`. `timetableCoverage` is `{ services, missing }`: the trips in the feed on routes the timetable covers, and how many of them it does not have |
 | `GET /api/summary` | counts per mode and status, feed time, `stale` flag |
 | `GET /api/delays?mode=&status=&route=&stop=&q=&sort=&order=&limit=` | `{ total, services }`, worst delay first |
 | `GET /api/routes/:routeId` | one route, its running services, and a line of stops for each direction with the services on it |
@@ -156,6 +156,10 @@ The stop view has two boxes under the departures, Arriving on and Changing to, k
 
 The route answers 503 with no timetable or before the first poll. With the recorded sample `routes` is empty, because the recording's trips do not sit in today's timetable. The home page lists at most five rows with a minute or more of extra wait, and shows nothing for a 503.
 
+## An out-of-date timetable
+
+`departures/coverage.ts` counts the trips in the snapshot that the timetable does not have, leaving out school buses. The count is on `GET /api/health`. It is null with no timetable, before the first poll and for a recording. The page asks for it on every route and shows a notice when at least 10 trips are missing and they are more than 5% of those counted. `npm run gtfs:download -w apps/api` and a restart bring the timetable up to date.
+
 ## What a cancellation leaves behind
 
 `GET /api/cancellations` gives one entry for each cancelled service that still leaves a rider waiting. `total` counts every cancelled service in the feed, so the page can say how many are not listed.
@@ -176,7 +180,7 @@ The list is empty for a recording, as the average waits are.
 ```
 src/api         one function per API route, and the context that holds fetch
 src/hooks       usePolling, useNow
-src/features    summary, board, route, stops, waits, cancellations, ask
+src/features    summary, board, route, stops, waits, cancellations, timetable, ask
 src/components  small shared pieces and the text formatting
 src/theme       the theme select and the saved choice
 ```

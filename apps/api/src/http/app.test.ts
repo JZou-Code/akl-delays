@@ -68,6 +68,7 @@ describe('GET /api/health', () => {
       lastFetchedAt: null,
       assistant: false,
       timetable: false,
+      timetableCoverage: null,
     });
   });
 
@@ -87,6 +88,7 @@ describe('GET /api/health', () => {
       lastFetchedAt: '2026-11-19T19:00:05.000Z',
       assistant: false,
       timetable: false,
+      timetableCoverage: null,
     });
   });
 
@@ -356,6 +358,7 @@ describe('GET /api/routes/:routeId', () => {
         },
         waits: () => [],
         cancellations: () => [],
+        coverage: () => null,
       },
     });
 
@@ -529,6 +532,7 @@ describe('GET /api/health with an assistant', () => {
     expect((await request(app).get('/api/health')).body).toMatchObject({
       assistant: true,
       timetable: false,
+      timetableCoverage: null,
     });
   });
 });
@@ -600,14 +604,23 @@ describe('stop routes', () => {
       lines: () => [],
       waits: () => [wait],
       cancellations: () => [cancellation],
+      coverage: () => ({ services: 40, missing: 6 }),
     };
     const app = createApp({ store: storeWith(snapshot), feedSource: 'at', assistant: null, stops });
     return { app, asked, changes };
   }
 
-  it('reports the timetable on health', async () => {
+  it('reports the timetable on health, with how many running trips it does not have', async () => {
     expect((await request(setup().app).get('/api/health')).body).toMatchObject({
       timetable: true,
+      timetableCoverage: { services: 40, missing: 6 },
+    });
+  });
+
+  it('gives no coverage on health before the first poll', async () => {
+    expect((await request(setup(null).app).get('/api/health')).body).toMatchObject({
+      timetable: true,
+      timetableCoverage: null,
     });
   });
 

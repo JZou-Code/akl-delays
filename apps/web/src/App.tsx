@@ -4,6 +4,7 @@ import { BoardPage } from './features/board/index.ts';
 import { CANCELLATIONS_PATH, CancellationsPage } from './features/cancellations/index.ts';
 import { ROUTE_PATH, RoutePage } from './features/route/index.ts';
 import { STOP_PATH, STOPS_PATH, StopPage, StopsPage } from './features/stops/index.ts';
+import { TimetableNotice } from './features/timetable/index.ts';
 import { ThemeSelect } from './theme/index.ts';
 
 function NotFoundPage(): ReactElement {
@@ -37,6 +38,7 @@ export function App(): ReactElement {
         </div>
       </header>
       <main className="page">
+        <TimetableNotice />
         <Routes>
           <Route index element={<BoardPage />} />
           <Route path={ROUTE_PATH} element={<RoutePage />} />

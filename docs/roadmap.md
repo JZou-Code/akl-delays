@@ -89,6 +89,7 @@ The design is in [plan-ask.md](plan-ask.md).
 - [x] `departures`, `http`, `web/features/waits`: the average wait on each frequent route next to the timetable's, on the home page
 - [x] `web/components`: notes on how a figure is worked out sit behind a help button
 - [x] `departures`, `http`, `web/features/cancellations`: each cancelled service with the stops it leaves waiting and how long for
+- [x] `departures`, `http`, `web/features/timetable`: a notice on every page when the feed names many trips the timetable does not have
 
 ## Later
 

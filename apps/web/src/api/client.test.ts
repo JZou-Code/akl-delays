@@ -57,6 +57,7 @@ describe('getHealth', () => {
       lastFetchedAt: null,
       assistant: false,
       timetable: false,
+      timetableCoverage: null,
     };
     const fetch = answering(health);
 

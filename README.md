@@ -45,4 +45,4 @@ The [architecture notes](docs/architecture.md) cover the modules and the data fl
 
 Realtime and timetable data come from [Auckland Transport](https://at.govt.nz/about-us/at-data-sources/) under the [Creative Commons Attribution 4.0 International licence](https://creativecommons.org/licenses/by/4.0/). The files in `apps/api/fixtures` are cut from that data, with licence plates removed.
 
-To use the live feed, get a key from https://dev-portal.at.govt.nz, set `FEED_SOURCE=at` and `AT_API_KEY` in `.env`, and run `npm run gtfs:download -w apps/api` with `GTFS_DIR=data/gtfs`. The download is about 32 MB and unpacks the routes, the stops and the timetable.
+To use the live feed, get a key from https://dev-portal.at.govt.nz, set `FEED_SOURCE=at` and `AT_API_KEY` in `.env`, and run `npm run gtfs:download -w apps/api` with `GTFS_DIR=data/gtfs`. The download is about 32 MB and unpacks the routes, the stops and the timetable. AT replaces the timetable from time to time. The page shows a notice when many running services are not in the downloaded one. Run the download again and restart the API.

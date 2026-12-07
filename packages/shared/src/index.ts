@@ -83,6 +83,14 @@ export interface RouteDetail {
   lines: RouteLine[];
 }
 
+// How many of the trips in the feed the timetable on the server knows.
+export interface TimetableCoverage {
+  // Trips in the feed on routes the timetable files cover. School buses are not in them and are not counted.
+  services: number;
+  // Those the timetable does not have. Many of them means the timetable is older than the one the feed runs on.
+  missing: number;
+}
+
 export interface Health {
   ok: boolean;
   feedSource: FeedSourceName;
@@ -91,6 +99,8 @@ export interface Health {
   assistant: boolean;
   // True when the API has a timetable and can answer the stop routes.
   timetable: boolean;
+  // null with no timetable, before the first poll, and for a recording.
+  timetableCoverage: TimetableCoverage | null;
 }
 
 export interface StopSummary {
